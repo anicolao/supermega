@@ -1973,3 +1973,78 @@ body:has(.game-page) #inspection-art .reward-slot .reward { --bonus-size: clamp(
   body:has(.game-page) .inspection-actions { min-width: 0; width: 100%; }
   body:has(.game-page) .inspection-actions .game-action { width: 80px; }
 }
+/* Read every player's progress directly from their seat tab. */
+.seat-tabs { display: grid; grid-template-columns: repeat(var(--seat-columns), minmax(0, 1fr)); flex-shrink: 0; }
+.seat-tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 56px; background: #fff5d9; color: #263d24; border-radius: 8px; }
+.seat-tabs strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.tab-totals { display: flex; justify-content: center; align-items: center; gap: 9px; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tab-totals > span { display: inline-flex; align-items: center; gap: 2px; }
+.tab-totals .symbol { width: 18px; height: 18px; object-fit: contain; }
+.utility-menu .tab-totals { justify-content: start; }
+/* Earned choices stay visible in the same action group as the disabled Ready. */
+.tray-action-group { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; }
+.card-action-dock.has-pending { height: var(--action-space, auto); min-height: 88px; }
+.inspection-actions:has(.has-pending) { height: auto; min-height: 88px; }
+.ready-pending { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; max-width: 100%; }
+.ready-pending > span { font-size: 11px; line-height: 1.2; max-width: 66px; }
+.ready-pending > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
+.ready-pending-item { display: grid; place-items: center; width: 32px; height: 32px; }
+.ready-pending .reward { display: grid; place-items: center; width: 30px; height: 30px; min-width: 0; font: 22px/1 var(--heading); }
+.ready-pending .symbol { width: 26px; height: 26px; object-fit: contain; }
+.ready-pending .symbol-wild { font-size: 25px; }
+/* Generated reward art and star confetti form a celebration over the earned line. */
+.bonus-fanfare { position: fixed; width: 116px; height: 116px; z-index: 100; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; filter: drop-shadow(0 4px 6px #50350b66); }
+.bonus-halo { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.bonus-fanfare strong { font: 24px/1 var(--heading); color: #614623; text-shadow: 0 1px #fff9d9; }
+.bonus-fanfare .reward { width: 55px; height: 55px; display: grid; place-items: center; font: 42px/1 var(--heading); color: #355837; }
+.bonus-fanfare .reward > .symbol { width: 48px; height: 48px; object-fit: contain; }
+.bonus-fanfare .bonus-spark { position: absolute; width: 21px; height: 21px; top: 48px; left: 48px; }
+/* Complete score sheets compare in groups, rather than one player's fragments. */
+.results { flex: 1; min-height: 0; }
+.score-sheets { flex: 1; width: 100%; height: 100%; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 0; }
+.score-sheets-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(var(--sheet-columns), var(--sheet-width)); grid-auto-rows: calc(var(--sheet-width) * 1.4); gap: 12px; place-content: center; }
+.score-sheet { width: var(--sheet-width); height: calc(var(--sheet-width) * 1.4); min-width: 0; }
+.score-sheet .scorecard { width: 100%; height: 100%; min-height: 0; max-width: none; container-type: inline-size; padding: 0 !important; }
+.score-sheet .score-heading { font-size: 3cqw; letter-spacing: .1cqw; }
+.score-sheet .score-name { position: absolute; left: 12%; right: 12%; top: 14%; height: 8%; margin: 0; }
+.score-sheet .score-name h3 { font-size: 7.5cqw; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.score-sheet .score-name > span { display: none; }
+.score-sheet .score-table { position: absolute; left: 12%; right: 12%; top: 25%; height: 43%; display: grid; grid-template-rows: 14% repeat(4, 21.5%); }
+.score-sheet .score-labels { font-size: 2.7cqw; padding: 0; align-items: center; }
+.score-sheet .score-row { padding: 0; min-height: 0; }
+.score-sheet .score-row > b { font-size: 5cqw; }
+.score-sheet .score-box-count { font-size: 4.5cqw; }
+.score-sheet .score-row small { font-size: 2.7cqw; }
+.score-sheet .score-row > strong { font-size: 5.3cqw; }
+.score-sheet .score-stars { gap: .5cqw; }
+.score-sheet .score-star-slot { gap: .5cqw; }
+.score-sheet .score-star-art { width: 6cqw; height: 6cqw; }
+.score-sheet .score-stars .score-star-art .symbol { width: 5cqw; height: 5cqw; }
+.score-sheet .score-stars .score-star-value { font-size: 3cqw; }
+.score-sheet .end-score { position: absolute; top: 70%; height: 8%; left: 12%; right: 12%; padding: 0; gap: 1cqw; font-size: 3.2cqw; }
+.score-sheet .mega-total { position: absolute; top: 79%; height: 15%; left: 14%; right: 14%; min-height: 0; margin: 0; padding: 2cqw 5cqw; gap: 3cqw; grid-template-columns: 1fr 1fr; }
+.score-sheet .mega-total > span { font-size: 5cqw; }
+.score-sheet .mega-total > strong { font-size: 11cqw; }
+.score-sheet-pages { display: flex; justify-content: center; gap: 16px; align-items: center; min-height: 44px; flex-shrink: 0; }
+.score-sheet-pages button { min-height: 44px; padding: 6px 12px; }
+#game-utility.score-gallery-dialog { width: min(1480px, calc(100vw - 16px)); height: calc(100dvh - 16px); }
+.score-gallery-content { display: flex; min-height: 0; }
+@media (max-width: 650px) {
+  .tab-totals { gap: 5px; font-size: 11px; }
+  .tab-totals .symbol { width: 16px; height: 16px; }
+  .seat-tabs strong { font-size: 12px; }
+}
+@media (max-height: 599px) and (min-width: 451px) {
+  .inspection-actions:has(.has-pending) { height: auto; min-height: 88px; }
+  .ready-pending { flex-direction: column; gap: 2px; }
+  .ready-pending > span { max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) { .bonus-fanfare { display: none; } }
+.tabletop-score { display: none; }
+.tabletop-game .tabletop-score { display: inline; font-size: 13px; }
+.seat-tabs:has(> button:nth-child(4)) .tab-totals { gap: 4px; font-size: 11px; }
+.seat-tabs:has(> button:nth-child(4)) .tab-totals .symbol { width: 16px; height: 16px; }
+.play-screen:has(.results) .draw-control button { min-width: 96px; }
+@media (max-height: 599px) and (min-width: 451px) {
+  .game-status { padding-top: 50px; }
+}

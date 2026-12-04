@@ -118,3 +118,5 @@ Card enlargement uses a generated magnifier and a continuous tray-to-inspector f
 Global game controls live in the menu beneath the upper-left logo; there is no full-width game header. View switching, sound, help, scores, history, invitations and pacing are available there. Ready and Undo remain beside the active card.
 
 On phones and short landscape screens, the entire tray fits without card paging. Tap any card (or its magnifier) to animate it into the shared interactive zoom view; Ready and Undo stay with the enlarged card. Larger screens retain direct number marking.
+
+Player tabs show score so far, stars this round and total moons, including on phones. Pending bonus artwork stays with Ready/Undo; earned lines have a generated-art starburst and soft chime. Finished games show complete score sheets side by side when space permits. [Feedback review and captures](docs/review/player-feedback.md).

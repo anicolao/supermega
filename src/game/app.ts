@@ -1,4 +1,6 @@
 import { immediateChoice } from "./outbox.ts";
+import { BonusFanfare } from "./bonus-fanfare.ts";
+import { fitScoreSheets, type ScoreLayout } from "./score-layout.ts";
 import { fitCards } from "./card-layout.ts";
 import { basePath, routePath, tablePath } from "../paths.ts";
 import "@fontsource/dm-sans/400.css";
@@ -17,7 +19,7 @@ import {
   scorecard,
   escape,
 } from "../components/pieces.ts";
-import { symbol, rewardLabel } from "../components/symbols.ts";
+import { symbol, reward, rewardLabel } from "../components/symbols.ts";
 import { CardInspector } from "../components/inspector.ts";
 import { cardById } from "./catalog.ts";
 import {
@@ -62,6 +64,9 @@ const awards = new RewardPresentation(
   () => (dialog.open ? dialog : document.body),
 );
 const scoring = new ScoreReveal();
+const fanfare = new BonusFanfare(() => dialog.open ? dialog : document.body);
+const scoreLayouts = new Map<string, ScoreLayout>();
+const scorePages = new Map<string, number>();
 let lastTickKey = "";
 let gameRoomLaunch: GameRoomLaunch | null = null,
   launchRevision = -1,
@@ -114,7 +119,7 @@ dialog.setAttribute("aria-labelledby", "inspection-title");
 dialog.innerHTML =
   '<div class="inspector-top"><div><p class="eyebrow">YOUR BOX, UP CLOSE</p><h2 id="inspection-title"></h2></div><button class="outlined-button" data-game="close-inspector" data-action="close">Return to table</button></div><div id="inspection-art"></div><div id="inspection-feedback" class="inspection-feedback" role="status" aria-live="polite"></div><p class="inspection-note">Marks and bonuses stay connected to your table.</p>';
 document.body.append(dialog);
-dialog.addEventListener("close", cancelLightning);
+dialog.addEventListener("close", () => { cancelLightning(); fanfare.cancel(); });
 function findBox(id: string) {
   for (const p of state?.players ?? []) {
     const box = [...p.cards, ...p.offers].find((c) => c.id === id);
@@ -177,9 +182,30 @@ function controls(p: Player) {
   const active = activeBonus?.playerId === p.id ? activeBonus : undefined;
   return `<div class="player-controls"><div class="choice-guidance" role="status" aria-live="polite">${awards.message(p.id) ? escape(awards.message(p.id)) : active ? `${rewardLabel(cardById(findBox(active.cardId).box.template).rewards[active.bonus])}: tap a square. <button class="text-button" data-game="cancel-bonus">Cancel</button>` : feedbackPlayer === p.id && message ? escape(message) : p.ready ? "Ready! You can still undo before the draw." : pendingBonuses(p).length ? "Tap a matching square to use a bonus." : p.usedDraw ? (phoneTray() ? "Zoom a card to undo or get ready." : "Number marked. Commit when you’re ready.") : phoneTray() ? "Tap a card to zoom and play." : "Tap a number. Lightning spends automatically."}</div></div>`;
 }
+function pendingRewards(p: Player) {
+  return p.cards.flatMap(box => awards.bonuses(p, box).flatMap((status, bonus) =>
+    status === "pending" ? [{cardId: box.id, bonus, reward: cardById(box.template).rewards[bonus]}] : []));
+}
+function actionSpace(p: Player) {
+  const count = pendingRewards(p).length;
+  return count ? 44 + Math.max(44, Math.ceil(count / 4) * 34) : 44;
+}
 function trayActions(p: Player) {
   if (p.controller !== uid) return "";
-  return `<div class="ready-controls" aria-label="${escape(p.name)}’s tray actions"><button class="game-action" data-game="undo" data-player="${p.id}" ${!state!.undo[p.id]?.length || busy || repo?.needsRetry() ? "disabled" : ""}>Undo</button>${state!.phase === "playing" ? `<button class="game-action ready-button" data-game="finish" data-player="${p.id}" ${!canFinish(state!, p) || busy || repo?.needsRetry() || awards.hasPlayer(p.id) ? "disabled" : ""}>Ready</button>` : ""}</div>`;
+  const pending = pendingRewards(p);
+  return `<div class="tray-action-group${pending.length ? " has-pending" : ""}">${pending.length ? `<div class="ready-pending" role="status"><span>${awards.hasPlayer(p.id) ? "Collecting bonuses" : "Pending bonuses"}</span><div>${pending.map(b => `<span class="ready-pending-item" role="img" aria-label="${rewardLabel(b.reward)}, pending, Box ${art(findBox(b.cardId).box).serial}">${reward(b.reward, "pending")}</span>`).join("")}</div></div>` : ""}<div class="ready-controls" aria-label="${escape(p.name)}’s tray actions"><button class="game-action" data-game="undo" data-player="${p.id}" ${!state!.undo[p.id]?.length || busy || repo?.needsRetry() ? "disabled" : ""}>Undo</button>${state!.phase === "playing" ? `<button class="game-action ready-button" data-game="finish" data-player="${p.id}" ${!canFinish(state!, p) || busy || repo?.needsRetry() || awards.hasPlayer(p.id) ? "disabled" : ""} ${pending.length ? 'aria-label="Ready, waiting for bonuses"' : ""}>Ready</button>` : ""}</div></div>`;
+}
+function playerTab(p: Player) {
+  const display = awards.displayed(p);
+  return `<button data-game="seat" data-player="${p.id}" aria-pressed="${p.id === selectedPlayer}"><strong>${escape(p.name)}${p.ready ? " · Ready" : ""}</strong><span class="tab-totals"><span aria-label="Score so far: ${total(state!, display)}">${total(state!, display)} pts</span><span aria-label="Stars this round: ${display.stars[state!.round - 1]}">${symbol("star")}${display.stars[state!.round - 1]}</span><span aria-label="Moons total: ${display.moons}">${symbol("moon")}${display.moons}</span></span></button>`;
+}
+function scoreSheets(key: string) {
+  const players = [...state!.players].sort((a,b) => total(state!, b) - total(state!, a) || b.moons - a.moons);
+  const layout = scoreLayouts.get(key) ?? {capacity: 1, columns: 1, width: 240};
+  const pages = Math.max(1, Math.ceil(players.length / layout.capacity));
+  const page = Math.min(scorePages.get(key) ?? 0, pages - 1);
+  scorePages.set(key, page);
+  return `<section class="score-sheets" data-score-layout="${key}" data-score-count="${players.length}" aria-label="Player score sheets"><div class="score-sheets-grid" style="--sheet-width:${layout.width}px;--sheet-columns:${layout.columns}">${players.slice(page * layout.capacity, (page + 1) * layout.capacity).map(p => `<div class="score-sheet">${scorecard(score(state!, p))}</div>`).join("")}</div>${pages > 1 ? `<nav class="score-sheet-pages" aria-label="Score sheet groups"><button data-game="score-page" data-layout="${key}" data-page="${page - 1}" ${page === 0 ? "disabled" : ""}>Previous</button><span>${page + 1} / ${pages}</span><button data-game="score-page" data-layout="${key}" data-page="${page + 1}" ${page === pages - 1 ? "disabled" : ""}>Next</button></nav>` : ""}</section>`;
 }
 function phoneTray() {
   return matchMedia("(max-width: 650px), (max-height: 599px)").matches;
@@ -218,14 +244,14 @@ function boxes(p: Player, offered: boolean, comparison = false) {
     : visible[0]?.id;
   const selected = selections.get(p.id) ?? [];
   const pager = `<nav class="card-pages tray-pages" aria-label="${escape(p.name)}’s cards">${pages > 1 ? `<button data-game="card-page" data-player="${layoutKey}" data-page="${page - 1}" aria-label="Previous cards" ${page === 0 ? "disabled" : ""}>Prev</button><span>${page + 1}/${pages}</span><button data-game="card-page" data-player="${layoutKey}" data-page="${page + 1}" aria-label="Next cards" ${page === pages - 1 ? "disabled" : ""}>Next</button>` : ""}${anchor !== active ? `<button data-game="card-page" data-player="${layoutKey}" data-page="${Math.floor(cards.findIndex((box) => box.id === active) / layout.capacity)}" aria-label="Return to active card">Back</button>` : ""}</nav>`;
-  return `<div class="card-surface" data-layout-player="${layoutKey}" data-card-count="${cards.length}" data-action-space="${offered || comparison || overview ? 0 : 44}" data-fit-all="${offered || comparison || overview}" data-phone-overview="${overview}" data-offers="${offered}" data-comparison="${comparison}"><div class="game-boxes ${offered ? "offers" : ""}" style="--card-size:${layout.size}px;--card-columns:${layout.columns}">${visible.map((box) => (offered ? `<button class="offer-piece ${selected.includes(box.id) ? "chosen" : ""}" data-game="choose-card" data-player="${p.id}" data-card="${box.id}" aria-label="${selected.includes(box.id) ? "Deselect" : "Select"} Lucky Box ${art(box).serial}" aria-pressed="${selected.includes(box.id)}" ${busy || repo?.needsRetry() ? "disabled" : ""}>${luckyCard(art(box))}${selected.includes(box.id) ? '<span class="offer-check" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 17l7 7L27 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : ""}</button>` : comparison || overview ? `<button class="game-card tray-overview-card" data-action="inspect" data-card="${box.id}" aria-label="Enlarge Lucky Box ${art(box).serial} in your tray">${luckyCard(art(box), { ...cardView(box, p), interactive: false, inspectable: false, canUndo: false })}${overview ? `<img class="tray-zoom-cue" src="${basePath}assets/generated/zoom.webp" alt="">` : ""}</button>` : `<div class="game-card" data-action-card="${box.id}">${luckyCard(art(box), cardView(box, p))}<div class="card-action-dock">${box.id === anchor ? `${pager}${box.id === active ? trayActions(p) : ""}` : ""}</div></div>`)).join("")}</div></div>`;
+  return `<div class="card-surface" data-layout-player="${layoutKey}" data-card-count="${cards.length}" data-action-space="${offered || comparison || overview ? 0 : actionSpace(p)}" data-fit-all="${offered || comparison || overview}" data-phone-overview="${overview}" data-offers="${offered}" data-comparison="${comparison}"><div class="game-boxes ${offered ? "offers" : ""}" style="--card-size:${layout.size}px;--card-columns:${layout.columns}">${visible.map((box) => (offered ? `<button class="offer-piece ${selected.includes(box.id) ? "chosen" : ""}" data-game="choose-card" data-player="${p.id}" data-card="${box.id}" aria-label="${selected.includes(box.id) ? "Deselect" : "Select"} Lucky Box ${art(box).serial}" aria-pressed="${selected.includes(box.id)}" ${busy || repo?.needsRetry() ? "disabled" : ""}>${luckyCard(art(box))}${selected.includes(box.id) ? '<span class="offer-check" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 17l7 7L27 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : ""}</button>` : comparison || overview ? `<button class="game-card tray-overview-card" data-action="inspect" data-card="${box.id}" aria-label="Enlarge Lucky Box ${art(box).serial} in your tray">${luckyCard(art(box), { ...cardView(box, p), interactive: false, inspectable: false, canUndo: false })}${overview ? `<img class="tray-zoom-cue" src="${basePath}assets/generated/zoom.webp" alt="">` : ""}</button>` : `<div class="game-card" data-action-card="${box.id}">${luckyCard(art(box), cardView(box, p))}<div class="card-action-dock${pendingRewards(p).length ? " has-pending" : ""}" style="--action-space:${actionSpace(p)}px">${box.id === anchor ? `${pager}${box.id === active ? trayActions(p) : ""}` : ""}</div></div>`)).join("")}</div></div>`;
 }
 function playerArea(p: Player) {
   const own = p.controller === uid,
     offered = state!.phase === "draft" && !!p.offers.length;
   const selected = selections.get(p.id) ?? [];
   const display = awards.displayed(p);
-  return `<section class="player-zone ${rotations.has(p.id) ? "rotated-seat" : ""}" style="--seat-color:${cardById(p.seat + 1).color}" data-seat="${p.seat}" data-player-zone="${p.id}" data-collecting="${awards.hasPlayer(p.id)}" aria-busy="${awards.hasPlayer(p.id)}" data-piece-region><div class="seat-heading"><h2><i></i>${escape(p.name)}</h2>${routePath().startsWith("/tabletop/") ? `<button class="rotate-seat text-button" data-game="rotate" data-player="${p.id}" aria-label="Rotate ${escape(p.name)}’s seat">Rotate</button>` : ""}<div class="seat-resources">${token("bolt")}<b aria-label="${display.bolts} lightning">${display.bolts}</b>${token("moon")}<b>${display.moons}</b>${symbol("star")}<b>${display.stars[state!.round - 1]}</b></div></div>${offered ? `<div class="seat-instruction">${own ? (state!.round === 1 ? `Choose 3 · ${selected.length} selected` : "Choose one new card") : "Choosing their cards…"}</div>${own ? (p.cards.length ? `<div class="draft-comparison"><section class="draft-hand"><h3>Your tray · ${p.cards.length}</h3>${boxes(p, false, true)}</section><section class="draft-new"><h3>New cards</h3>${boxes(p, true, true)}</section></div>` : boxes(p, true)) : `<div class="private-offer">${cardBack("lucky")}</div>`}` : `${state!.phase === "playing" && own ? controls(p) : `<div class="draft-ready">${state!.phase === "draft" ? `Cards kept. The next draw is on its way.` : "Watching this seat"}</div>`}${boxes(p, false)}`}</section>`;
+  return `<section class="player-zone ${rotations.has(p.id) ? "rotated-seat" : ""}" style="--seat-color:${cardById(p.seat + 1).color}" data-seat="${p.seat}" data-player-zone="${p.id}" data-collecting="${awards.hasPlayer(p.id)}" aria-busy="${awards.hasPlayer(p.id)}" data-piece-region><div class="seat-heading"><h2><i></i>${escape(p.name)}</h2>${routePath().startsWith("/tabletop/") ? `<button class="rotate-seat text-button" data-game="rotate" data-player="${p.id}" aria-label="Rotate ${escape(p.name)}’s seat">Rotate</button>` : ""}<div class="seat-resources"><b class="tabletop-score">${total(state!, display)} pts</b>${token("bolt")}<b aria-label="${display.bolts} lightning">${display.bolts}</b>${token("moon")}<b>${display.moons}</b>${symbol("star")}<b>${display.stars[state!.round - 1]}</b></div></div>${offered ? `<div class="seat-instruction">${own ? (state!.round === 1 ? `Choose 3 · ${selected.length} selected` : "Choose one new card") : "Choosing their cards…"}</div>${own ? (p.cards.length ? `<div class="draft-comparison"><section class="draft-hand"><h3>Your tray · ${p.cards.length}</h3>${boxes(p, false, true)}</section><section class="draft-new"><h3>New cards</h3>${boxes(p, true, true)}</section></div>` : boxes(p, true)) : `<div class="private-offer">${cardBack("lucky")}</div>`}` : `${state!.phase === "playing" && own ? controls(p) : `<div class="draft-ready">${state!.phase === "draft" ? `Cards kept. The next draw is on its way.` : "Watching this seat"}</div>`}${boxes(p, false)}`}</section>`;
 }
 function describe(e: GameEvent) {
   const c = e.command,
@@ -272,19 +298,9 @@ function playing() {
           .join(
             " & ",
           )} wins!</p>${state!.owner === uid ? '<button class="primary-link" data-game="rematch">Play again</button>' : ""}`
-  }</div></section><div class="play-workspace">${!table && state!.players.length > 1 && innerWidth >= 650 && innerHeight >= 700 ? `<nav class="seat-tabs" aria-label="Player areas">${state!.players.map((p) => `<button data-game="seat" data-player="${p.id}" aria-pressed="${p.id === selectedPlayer}">${escape(p.name)}${p.ready ? " · Ready" : ""}</button>`).join("")}</nav>` : ""}${
+  }</div></section><div class="play-workspace">${!table && state!.phase !== "finished" ? `<nav class="seat-tabs" aria-label="Player areas" style="--seat-columns:${innerWidth < 1000 ? Math.min(3, state!.players.length) : state!.players.length}">${state!.players.map(playerTab).join("")}</nav>` : ""}${
     state!.phase === "finished"
-      ? `<div class="results"><ol>${[...state!.players]
-          .sort(
-            (a, b) => total(state!, b) - total(state!, a) || b.moons - a.moons,
-          )
-          .map(
-            (p) =>
-              `<li><strong>${escape(p.name)}</strong><b>${total(state!, p)}</b><span>${p.moons} moons</span></li>`,
-          )
-          .join(
-            "",
-          )}</ol><button class="outlined-button" data-game="panel" data-panel="scores">See scorecards</button></div>`
+      ? `<div class="results">${scoreSheets("results")}</div>`
       : `<div class="player-table ${table ? "tabletop-game" : ""}" data-seat-count="${state!.players.length}">${(table ? state!.players : [focused]).map(playerArea).join("")}</div>`
   }</div></div>`;
 }
@@ -293,15 +309,12 @@ utility.id = "game-utility";
 utility.setAttribute("aria-labelledby", "utility-title");
 document.body.append(utility);
 function renderPanel() {
-  const scoreParts = innerHeight < 750 ? 3 : 1;
   const pages =
     panel === "help"
       ? 4
       : panel === "log"
         ? Math.max(1, Math.ceil(events.length / 5))
-        : panel === "scores"
-          ? (state?.players.length ?? 1) * scoreParts
-          : 1;
+        : 1;
   panelPage = Math.max(0, Math.min(panelPage, pages - 1));
   const helpPages = [
     [
@@ -325,18 +338,18 @@ function renderPanel() {
     panel === "help"
       ? `<h3>${helpPages[panelPage][0]}</h3><p>${helpPages[panelPage][1]}</p>`
       : panel === "scores"
-        ? scorecard(
-            score(state!, state!.players[Math.floor(panelPage / scoreParts)]),
-          )
+        ? scoreSheets("utility")
         : panel === "seats"
-          ? `<div class="utility-menu">${state!.players.map((p) => `<button data-game="seat" data-player="${p.id}" aria-pressed="${p.id === selectedPlayer}">${escape(p.name)}${p.controller === uid ? " · your seat" : ""}${p.ready ? " · Ready" : ""}</button>`).join("")}</div>`
+          ? `<div class="utility-menu">${state!.players.map(playerTab).join("")}</div>`
           : panel === "log"
             ? `<ol class="event-log" start="${panelPage * 5 + 1}">${events
                 .slice(panelPage * 5, panelPage * 5 + 5)
                 .map((e) => `<li>${escape(describe(e))}</li>`)
                 .join("")}</ol>`
             : `<div class="utility-menu"><button data-game="panel" data-panel="help">How to play</button>${state && state.phase !== "empty" ? `<button data-game="panel" data-panel="seats">Player areas</button><button data-game="panel" data-panel="scores">Scorecards</button><button data-game="panel" data-panel="log">Choices at this table</button><button data-game="copy">Copy invitation link</button>` : ""}${legacyReturnTo ? `<a href="${escape(legacyReturnTo)}" rel="noopener">Back to Game Room </a>` : ""}<a href="${basePath}gallery/">Component gallery</a><a href="${basePath}review/">Walkthroughs</a></div>`;
-  utility.innerHTML = `<div class="utility-heading"><h2 id="utility-title">${panel === "help" ? "How to play" : panel === "scores" ? "Scorecards" : panel === "log" ? "Choices at this table" : panel === "seats" ? "Player areas" : "At the table"}</h2><button class="outlined-button" data-game="close-panel">Close x</button></div><div class="utility-content ${panel === "scores" ? `utility-score ${scoreParts > 1 ? `score-part score-part-${panelPage % scoreParts}` : ""}` : ""}">${content}</div>${pages > 1 ? `<nav class="utility-pages"><button data-game="panel-page" data-delta="-1" ${panelPage === 0 ? "disabled" : ""}>Previous</button><span>${panelPage + 1} / ${pages}</span><button data-game="panel-page" data-delta="1" ${panelPage === pages - 1 ? "disabled" : ""}>Next</button></nav>` : ""}`;
+  utility.classList.toggle("score-gallery-dialog", panel === "scores");
+  utility.innerHTML = `<div class="utility-heading"><h2 id="utility-title">${panel === "help" ? "How to play" : panel === "scores" ? "Scorecards" : panel === "log" ? "Choices at this table" : panel === "seats" ? "Player areas" : "At the table"}</h2><button class="outlined-button" data-game="close-panel">Close x</button></div><div class="utility-content ${panel === "scores" ? "score-gallery-content" : ""}">${content}</div>${pages > 1 ? `<nav class="utility-pages"><button data-game="panel-page" data-delta="-1" ${panelPage === 0 ? "disabled" : ""}>Previous</button><span>${panelPage + 1} / ${pages}</span><button data-game="panel-page" data-delta="1" ${panelPage === pages - 1 ? "disabled" : ""}>Next</button></nav>` : ""}`;
+  observeCards();
 }
 function observeCards() {
   layoutObserver?.disconnect();
@@ -346,6 +359,15 @@ function observeCards() {
       const element = entry.target as HTMLElement,
         count = Number(element.dataset.cardCount),
         { width, height } = entry.contentRect;
+      if (element.dataset.scoreLayout) {
+        const key = element.dataset.scoreLayout;
+        const best = fitScoreSheets(width, height, Number(element.dataset.scoreCount));
+        if (JSON.stringify(scoreLayouts.get(key)) !== JSON.stringify(best)) {
+          scoreLayouts.set(key, best);
+          changed = true;
+        }
+        continue;
+      }
       const actionSpace = Number(element.dataset.actionSpace ?? 0);
       const all = element.dataset.fitAll === "true";
       const best = fitCards({
@@ -373,8 +395,8 @@ function observeCards() {
         render();
       });
   });
-  app
-    .querySelectorAll(".card-surface")
+  document
+    .querySelectorAll(".card-surface, .score-sheets")
     .forEach((element) => layoutObserver!.observe(element));
 }
 function updateAuto() {
@@ -536,7 +558,7 @@ async function attach(code: string) {
       room,
       (next, s, publication) => {
         const before = state;
-        if (publication.rollback) { awards.cancel(); cancelLightning(); }
+        if (publication.rollback) { awards.cancel(); cancelLightning(); fanfare.cancel(); }
         const live = before && before.phase !== "empty";
         const freshEvents = next.slice(events.length);
         const newPresentation = freshEvents.filter(e => !publication.acknowledged?.includes(e.id));
@@ -547,6 +569,7 @@ async function attach(code: string) {
           )
         ) {
           awards.cancel();
+          fanfare.cancel();
           cancelLightning();
         }
         const roundScored =
@@ -603,6 +626,7 @@ async function attach(code: string) {
           message = `Marked ${cardById(box.template).numbers[cell]}${localChoice.type === "bonus" ? " · bonus applied" : cost ? ` · spent ${cost} lightning` : ""}.`;
         }
         render();
+        if (live && !roundScored && !publication.rollback) fanfare.capture(before, s, uid);
         if (publication.localChoice) {
           const choice = publication.localChoice;
           if (choice.type !== "bonus" || choice.targetCard !== undefined)
@@ -784,6 +808,11 @@ document.addEventListener("click", async (e) => {
   try {
     if (game === "table-menu") {
       tableMenuOpen = !tableMenuOpen;
+      render();
+      return;
+    }
+    if (game === "score-page") {
+      scorePages.set(button.dataset.layout!, Number(button.dataset.page));
       render();
       return;
     }
