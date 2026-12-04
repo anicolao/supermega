@@ -8,7 +8,8 @@ export type SoundKind =
   | "score"
   | "error"
   | "tick"
-  | "award";
+  | "award"
+  | "celebrate";
 let context: AudioContext | undefined;
 let muted = localStorage.getItem("supermega:sound") === "off";
 export const soundEnabled = () => !muted;
@@ -47,9 +48,10 @@ export function playSound(kind: SoundKind) {
       error: [294],
       tick: [880],
       award: [784, 988],
+      celebrate: [523, 659, 784, 1047, 1319, 1568],
     };
     notes[kind].forEach((frequency, index) => {
-      const start = context!.currentTime + index * 0.065,
+      const start = context!.currentTime + index * (kind === "celebrate" ? 0.08 : 0.065),
         osc = context!.createOscillator(),
         gain = context!.createGain();
       osc.type = "sine";
@@ -60,7 +62,7 @@ export function playSound(kind: SoundKind) {
       );
       gain.gain.setValueAtTime(0, start);
       gain.gain.linearRampToValueAtTime(
-        kind === "tick" ? 0.008 : kind === "award" ? 0.022 : 0.035,
+        kind === "tick" ? 0.008 : (kind === "award" || kind === "celebrate") ? 0.022 : 0.035,
         start + 0.008,
       );
       gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.22);
