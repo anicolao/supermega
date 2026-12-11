@@ -1982,12 +1982,28 @@ body:has(.game-page) #inspection-art .reward-slot .reward { --bonus-size: clamp(
 .tab-totals .symbol { width: 18px; height: 18px; object-fit: contain; }
 .utility-menu .tab-totals { justify-content: start; }
 /* Earned choices stay visible in the same action group as the disabled Ready. */
-.tray-action-group { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; }
-.card-action-dock.has-pending { height: var(--action-space, auto); min-height: 88px; }
-.inspection-actions:has(.has-pending) { height: auto; min-height: 88px; }
-.ready-pending { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; max-width: 100%; }
+.game-card > .card-action-dock {
+  position: relative;
+  height: var(--action-space);
+  padding-top: 40px;
+}
+.tray-action-group { flex: none; }
+.inspection-actions { position: relative; height: 84px; padding-top: 40px; }
+.player-controls { flex: 0 0 50px; }
+.choice-guidance { line-height: 1.25; }
+body:has(.game-page) .inspection-feedback { flex: 0 0 96px; }
+@media (max-width: 760px) {
+  body:has(.game-page) .inspection-feedback { flex: 0 0 136px; gap: 4px; justify-content: space-between; }
+}
+@media (max-height: 599px) and (min-width: 451px) {
+  body:has(.game-page) .inspection-feedback { min-height: 0; }
+  .inspection-actions .ready-pending > span { display: none; }
+}
+
+.ready-pending { position: absolute; inset: 0 0 auto; height: 40px; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; max-width: 100%; }
+.game-card .ready-pending { width: fit-content; margin-inline: auto; padding-inline: 8px; background: #fff5e0f2; border-radius: 6px; color: #182b18; }
 .ready-pending > span { font-size: 11px; line-height: 1.2; max-width: 66px; }
-.ready-pending > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
+.ready-pending > div { display: flex; align-items: center; justify-content: center; gap: 2px; }
 .ready-pending-item { display: grid; place-items: center; width: 32px; height: 32px; }
 .ready-pending .reward { display: grid; place-items: center; width: 30px; height: 30px; min-width: 0; font: 22px/1 var(--heading); }
 .ready-pending .symbol { width: 26px; height: 26px; object-fit: contain; }
@@ -2035,9 +2051,6 @@ body:has(.game-page) #inspection-art .reward-slot .reward { --bonus-size: clamp(
   .seat-tabs strong { font-size: 12px; }
 }
 @media (max-height: 599px) and (min-width: 451px) {
-  .inspection-actions:has(.has-pending) { height: auto; min-height: 88px; }
-  .ready-pending { flex-direction: column; gap: 2px; }
-  .ready-pending > span { max-width: none; }
 }
 @media (prefers-reduced-motion: reduce) { .bonus-fanfare { display: none; } }
 .tabletop-score { display: none; }
