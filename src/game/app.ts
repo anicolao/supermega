@@ -1,3 +1,4 @@
+import { compactScores } from "./compact-scores.ts";
 import { immediateChoice } from "./outbox.ts";
 import { BonusFanfare } from "./bonus-fanfare.ts";
 import { fitScoreSheets, type ScoreLayout } from "./score-layout.ts";
@@ -56,7 +57,8 @@ import {
 } from "./launcher.ts";
 import { RewardPresentation } from "./reward-presentation.ts";
 import { ScoreReveal } from "./score-reveal.ts";
-import { animateDraw } from "./draw-animation.ts";
+import { drawId, previousDraws } from "./round-history.ts";
+import { animateDraw, moveToSpread } from "./draw-animation.ts";
 import { animateLightning, cancelLightning } from "./lightning-animation.ts";
 const app = document.querySelector<HTMLDivElement>("#app")!;
 const awards = new RewardPresentation(
@@ -200,6 +202,10 @@ function playerTab(p: Player) {
 function scoreSheets(key: string) {
   const players = [...state!.players].sort((a,b) => total(state!, b) - total(state!, a) || b.moons - a.moons);
   const layout = scoreLayouts.get(key) ?? {capacity: 1, columns: 1, width: 240};
+  if (layout.width < 200) {
+    const entries = players.map(p => ({data: score(state!, p), displayed: total(state!, p)}));
+    return `<section class="score-sheets" data-score-layout="${key}" data-score-count="${players.length}">${compactScores(entries, state!.phase === "finished")}</section>`;
+  }
   const pages = Math.max(1, Math.ceil(players.length / layout.capacity));
   const page = Math.min(scorePages.get(key) ?? 0, pages - 1);
   scorePages.set(key, page);
@@ -286,17 +292,21 @@ function playing() {
   if (!state!.players.some((p) => p.id === selectedPlayer))
     selectedPlayer = owned[0]?.id ?? state!.players[0]?.id;
   const focused = state!.players.find((p) => p.id === selectedPlayer)!;
+  const history = state!.turn ? `<ol class="round-history" aria-label="Previous draws this round">${previousDraws(state!).map(({id,value}) =>
+    `<li data-draw="${id}">${numberCard(value, {id})}</li>`
+  ).join("")}</ol>` : "";
+  const short = innerHeight < 600 && innerWidth > 450;
   const number = state!.turn ? currentNumber(state!) : undefined;
-  return `<div class="play-screen"><section class="game-status"><div class="draw-heading"><p class="eyebrow">ROUND ${state!.round} / 4 · ${state!.turn} / 9</p><h1>${state!.phase === "draft" ? "Pick your luck." : state!.phase === "finished" ? "Mega finish!" : `Lucky ${number}`}</h1></div><div class="common-draw"><div class="live-deck">${cardBack("number")}</div>${number ? `<div class="live-number">${numberCard(number)}</div>` : ""}<div class="countdown-burst" data-countdown hidden aria-hidden="true"><img class="countdown-well" src="${basePath}assets/generated/well.webp" alt=""><strong data-countdown-value>3</strong><span class="countdown-caption" data-countdown-caption>Next draw</span><i class="countdown-star first">${symbol("star")}</i><i class="countdown-star second">${symbol("star")}</i></div></div><div class="draw-control">${
+  return `<div class="play-screen${history ? " with-history" : ""}"><section class="game-status"><div class="draw-heading"><p class="eyebrow">ROUND ${state!.round} / 4 · ${state!.turn} / 9</p><h1>${state!.phase === "draft" ? "Pick your luck." : state!.phase === "finished" ? "Mega finish!" : `Lucky ${number}`}</h1></div><div class="common-draw"><div class="live-deck">${cardBack("number")}</div>${number ? `<div class="live-number">${numberCard(number, {id: drawId(state!.round, state!.turn)})}</div>` : ""}<div class="countdown-burst" data-countdown hidden aria-hidden="true"><img class="countdown-well" src="${basePath}assets/generated/well.webp" alt=""><strong data-countdown-value>3</strong><span class="countdown-caption" data-countdown-caption>Next draw</span><i class="countdown-star first">${symbol("star")}</i><i class="countdown-star second">${symbol("star")}</i></div></div><div class="draw-control">${
     state!.phase !== "finished"
-      ? `<span data-auto-status></span>`
+      ? `<span data-auto-status></span><button class="review-scores" data-game="panel" data-panel="scores">Scores</button>`
       : `<p>${state!.players
           .filter((p) => state!.winners.includes(p.id))
           .map((p) => escape(p.name))
           .join(
             " & ",
           )} wins!</p>${state!.owner === uid ? '<button class="primary-link" data-game="rematch">Play again</button>' : ""}`
-  }</div></section><div class="play-workspace">${!table && state!.phase !== "finished" ? `<nav class="seat-tabs" aria-label="Player areas" style="--seat-columns:${innerWidth < 1000 ? Math.min(3, state!.players.length) : state!.players.length}">${state!.players.map(playerTab).join("")}</nav>` : ""}${
+  }</div>${!short ? history : ""}</section><div class="play-workspace">${short ? history : ""}${!table && state!.phase !== "finished" ? `<nav class="seat-tabs" aria-label="Player areas" style="--seat-columns:${innerWidth < 1000 ? Math.min(3, state!.players.length) : state!.players.length}">${state!.players.map(playerTab).join("")}</nav>` : ""}${
     state!.phase === "finished"
       ? `<div class="results">${scoreSheets("results")}</div>`
       : `<div class="player-table ${table ? "tabletop-game" : ""}" data-seat-count="${state!.players.length}">${(table ? state!.players : [focused]).map(playerArea).join("")}</div>`
@@ -575,6 +585,9 @@ async function attach(code: string) {
           before.phase === "playing" &&
           before.turn === 9 &&
           freshEvents.some((e) => e.command.type === "next-round");
+        const outgoing = before?.phase === "playing" && before.round === s.round && s.turn === before.turn + 1
+          ? app.querySelector<HTMLElement>(".live-number") : undefined;
+        const from = outgoing?.getBoundingClientRect();
         const drawChanged =
           state &&
           state.phase !== "empty" &&
@@ -632,14 +645,14 @@ async function attach(code: string) {
           if (choice.type === "finish" && inspector.isOpen) void inspector.close();
         }
         if (roundScored) {
-          void inspector.close().then(() => scoring.show(before, s, uid));
+          void inspector.close().then(() => scoring.show(before, s));
         }
-        if (drawChanged)
-          requestAnimationFrame(() => {
-            const deck = app.querySelector<HTMLElement>(".live-deck"),
-              target = app.querySelector<HTMLElement>(".live-number");
-            if (deck && target) animateDraw(deck, target, currentNumber(s));
-          });
+        if (outgoing && from && before) moveToSpread(outgoing, from, drawId(before.round, before.turn));
+        if (drawChanged) {
+          const deck = app.querySelector<HTMLElement>(".live-deck"),
+            target = app.querySelector<HTMLElement>(".live-number");
+          if (deck && target) animateDraw(deck, target, currentNumber(s));
+        }
         resolve(s);
         queueMicrotask(() => void processGameRoomLaunch());
       },

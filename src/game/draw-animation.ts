@@ -54,3 +54,46 @@ export function animateDraw(
       }
     });
 }
+
+let stopSpread: (() => void) | undefined;
+
+/** Keep a moving card outside the app subtree while live updates replace its tray. */
+export function moveToSpread(card: HTMLElement, from: DOMRect, id: string) {
+  stopSpread?.();
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const target = document.querySelector<HTMLElement>(`[data-draw="${id}"]`);
+  if (!target) return;
+  const to = target.getBoundingClientRect();
+  card.className = "spread-flight";
+  card.setAttribute("aria-hidden", "true");
+  card.style.cssText = `left:${to.left}px;top:${to.top}px;width:${to.width}px`;
+  document.body.append(card);
+  document.body.classList.add("is-spreading");
+  const x = from.left + from.width / 2 - to.left - to.width / 2;
+  const y = from.top + from.height / 2 - to.top - to.height / 2;
+  const flight = card.animate(
+    [
+      {
+        transform: `translate(${x}px,${y}px) rotate(5deg) scale(${from.width / to.width})`,
+      },
+      {
+        transform: `translate(${x * 0.45}px,${y * 0.45 - 12}px) rotate(-6deg) scale(${1 + (from.width / to.width - 1) * 0.55})`,
+      },
+      { transform: "none" },
+    ],
+    { duration: 520, easing: "cubic-bezier(.3,.05,.2,1)" },
+  );
+  const clear = () => {
+    card.remove();
+    if (stopSpread === stop) {
+      document.body.classList.remove("is-spreading");
+      stopSpread = undefined;
+    }
+  };
+  const stop = () => {
+    flight.cancel();
+    clear();
+  };
+  stopSpread = stop;
+  void flight.finished.then(clear, clear);
+}
