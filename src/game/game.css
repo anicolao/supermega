@@ -1723,31 +1723,6 @@ body:has(.game-page) .inspection-feedback {
   font: 26px var(--heading);
   margin: 0;
 }
-.round-score-body {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.round-score-card {
-  flex: 1;
-  min-height: 0;
-}
-.round-score-card.utility-score .scorecard {
-  height: auto;
-  max-width: 360px;
-  width: min(100%, calc(100cqh * 0.76));
-}
-.round-score-caption {
-  font-size: 15px;
-  line-height: 1.4;
-  text-align: center;
-  min-height: 40px;
-  margin: 0;
-  display: grid;
-  place-items: center;
-}
 .round-score-controls {
   display: flex;
   justify-content: space-between;
@@ -1761,56 +1736,18 @@ body:has(.game-page) .inspection-feedback {
 .round-score-dialog:not(.final-score) .end-score {
   display: none;
 }
-.round-score-card[data-fill="empty"]
-  .filling-round
-  :is(.score-box-count, .score-stars, .score-round-points),
-.round-score-card[data-fill="boxes"]
-  .filling-round
-  :is(.score-stars, .score-round-points),
-.round-score-card[data-fill="stars"] .filling-round .score-round-points {
-  opacity: 0;
-}
-.round-score-card[data-fill="boxes"] .filling-round .score-box-count,
-.round-score-card[data-fill="stars"] .filling-round .score-stars,
-.round-score-card[data-fill="points"] .filling-round .score-round-points {
-  animation: score-ink 0.35s ease-out;
-}
-@keyframes score-ink {
-  from {
-    filter: brightness(1.4);
-    transform: scale(1.12);
-  }
-  to {
-    filter: brightness(1);
-    transform: scale(1);
-  }
-}
 @media (max-height: 599px) and (min-width: 451px) {
   .round-score-dialog {
     width: min(800px, calc(100vw - 12px));
     padding: 8px;
     gap: 4px;
   }
-  .round-score-body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: stretch;
-    gap: 12px;
-  }
-  .round-score-caption {
-    font-size: 18px;
-  }
-  .round-score-card.utility-score .scorecard {
-    width: min(100%, 300px);
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .collected-reward {
     display: none;
   }
-  .round-score-card * {
-    animation: none !important;
-  }
+
 }
 
 /* Selection compares complete offers; only the whole card is a touch target. */
@@ -2060,4 +1997,96 @@ body:has(.game-page) .inspection-feedback { flex: 0 0 96px; }
 .play-screen:has(.results) .draw-control button { min-width: 96px; }
 @media (max-height: 599px) and (min-width: 451px) {
   .game-status { padding-top: 50px; }
+}
+
+/* Fixed slots keep earlier draws in place, including duplicate numbers. */
+.round-history {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(2, auto);
+  width: 100%;
+  height: 142px;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  align-content: start;
+}
+.round-history li { min-width: 0; aspect-ratio: 5 / 7; }
+.round-history .number-card, .spread-flight .number-card { width: 100%; }
+.spread-flight { position: fixed; z-index: 50; pointer-events: none; }
+.draw-control .review-scores { font-weight: 700; text-decoration: underline; min-width: 60px; }
+@media (min-width: 651px) and (max-width: 1399px) and (min-height: 600px) {
+  .with-history .game-status { grid-template-columns: 144px 154px minmax(0,1fr) 128px; gap: 6px; }
+  .with-history .game-status .common-draw { width: 154px; }
+  .with-history .round-history { grid-area: 1 / 3; height: auto; max-width: 538px; }
+}
+@media (max-width: 1399px), (max-height: 599px) {
+  .round-history { grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: auto; }
+}
+@media (max-width: 650px) and (min-height: 600px), (max-width: 450px) {
+  .with-history .game-status { grid-template-rows: minmax(0, 1fr) 44px 50px; }
+  .with-history .round-history { grid-area: 3 / 1 / 4 / 3; height: 46px; max-width: 286px; justify-self: center; }
+  .with-history .common-draw { align-self: start; height: min(120px, 18dvh); }
+  .play-screen.with-history { grid-template-rows: 182px minmax(0,1fr); }
+  .play-screen.with-history:has(.results) { grid-template-rows: 218px minmax(0,1fr); }
+  .game-status .draw-control { flex-direction: row; align-items: center; gap: 2px; }
+  .game-status .draw-control [data-auto-status] { flex: 1; }
+  .game-status .draw-control .review-scores { min-width: 44px; padding: 0; }
+  .play-screen:not(.with-history) .game-status { grid-template-rows: 84px 44px; }
+  .play-screen:not(.with-history) { grid-template-rows: 132px minmax(0,1fr); }
+}
+@media (max-height: 599px) and (min-width: 451px) {
+  .play-workspace .round-history { margin-inline: auto; max-width: 268px; height: 42px; flex-shrink: 0; }
+  .game-status .draw-control { flex-direction: row; align-items: center; }
+  .game-status .common-draw { height: min(135px, 36dvh); }
+}
+.round-score-dialog.table-scoring {
+  width: min(1540px, calc(100vw - 12px));
+  height: calc(100dvh - 12px);
+  max-width: none;
+}
+.table-scoring .round-comparison { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.round-totals { display: grid; grid-template-columns: repeat(var(--players), minmax(0,1fr)); gap: 4px; }
+.round-totals span { display: flex; justify-content: center; gap: 5px; background: #e5ead7; color: #263d24; padding: 5px; font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.round-totals strong { overflow: hidden; text-overflow: ellipsis; }
+.table-scoring .filling-round { background: #f8d67d70; }
+@media (max-width: 760px) {
+  .round-totals { grid-template-columns: repeat(min(3, var(--players)), minmax(0,1fr)); }
+  .round-totals span { font-size: 12px; padding: 3px; }
+  .table-scoring .round-score-heading h2 { font-size: 18px; }
+  .table-scoring .round-score-heading span { font-size: 12px; }
+}
+
+.is-spreading .round-history li:last-child { visibility: hidden; }
+.compact-scores {
+  width: 100%;
+  height: 100%;
+  max-height: 300px;
+  margin: auto;
+  table-layout: fixed;
+  font-size: clamp(11px, 3.8dvh, 16px);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.compact-scores th:first-child { width: 26%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.compact-scores tr:nth-child(odd) { background: #e5ead7; }
+.compact-total { font-weight: 700; }
+.round-totals[hidden] { display: none; }
+@media (min-width: 1400px) and (min-height: 600px) {
+  .game-status { padding-top: 50px; gap: clamp(4px, 8dvh - 44px, 16px); }
+  .game-status .common-draw { height: min(230px, 34dvh); }
+  .game-status .draw-control { flex-direction: row; }
+  .game-status .draw-control [data-auto-status] { min-height: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .round-comparison[data-fill="completed"] .filling-round .score-box-count,
+  .round-comparison[data-fill="stars"] .filling-round .score-stars,
+  .round-comparison[data-fill="points"] .filling-round .score-round-points {
+    animation: score-ink 0.35s ease-out;
+  }
+}
+@keyframes score-ink {
+  from { filter: brightness(1.4); transform: scale(1.12); }
+  to { filter: brightness(1); transform: scale(1); }
 }

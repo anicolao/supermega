@@ -367,11 +367,13 @@ export function score(s: State, p: Player): ScoreData {
     moons,
   };
 }
+export function roundPoints(points: ScoreData, index: number) {
+  return points.completed[index] * [15, 12, 10, 8][index] + points.stars[index] ** 2;
+}
 export function total(s: State, p: Player) {
   const points = score(s, p);
   return (
-    points.completed.reduce((sum, n, i) => sum + n * [15, 12, 10, 8][i], 0) +
-    points.stars.reduce((sum, n) => sum + n * n, 0) +
+    points.completed.reduce((sum, _, i) => sum + roundPoints(points, i), 0) +
     points.incomplete +
     points.moons
   );
