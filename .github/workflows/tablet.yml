@@ -45,6 +45,7 @@ jobs:
         if: failure()
         with:
           name: tablet-failure-${{ matrix.engine }}-${{ matrix.width }}
+          include-hidden-files: true
           path: |
             .firebase/error-*.png
-            .firebase/tablet-review/**/*-actual.png
+            .firebase/tablet-failure/

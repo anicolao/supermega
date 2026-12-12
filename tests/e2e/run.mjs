@@ -1,3 +1,4 @@
+import { diagnose } from "@anicolao/e2e/diagnose";
 import { checkEmulators } from "./helpers/emulators.mjs";
 import { checkSuite } from "@anicolao/e2e/suite";
 import { candidateDigest } from "@anicolao/e2e/candidate";
@@ -189,19 +190,39 @@ async function run(browser, engine, viewport, story, room) {
           dom = prefix + ".txt";
         // The UI conditions above have a 2s limit. PNG readback and encoding
         // can take longer on hosted WebKit runners, especially on first use.
-        const bytes = await p.screenshot({ caret: "hide", timeout: 10000 });
+        const snap = () => p.screenshot({ caret: "hide", timeout: 10000 });
+        let bytes = await snap();
+        if (engine === "chromium") {
+          // Require a stable composite before consulting any candidate bytes.
+          // Chromium can still be painting the new layers after the DOM settles.
+          await expect
+            .poll(async () => {
+              const next = await snap();
+              const stable = next.equals(bytes);
+              bytes = next;
+              return stable;
+            })
+            .toBe(true);
+        }
         const info = identifyPng(bytes);
         assert.equal(info.width, viewport.width);
         assert.equal(info.height, viewport.height);
         captures.push({ id: prefix, image: info });
         if (comparing) {
           const expected = baseline.steps[number - 1].views[i];
+          const reference = await readFile(root + "/" + image);
           assert.ok(
-            comparePng(await readFile(root + "/" + image), expected.info).ok,
+            comparePng(reference, expected.info).ok,
             "Candidate file changed: " + image,
           );
           if (!comparePng(bytes, expected.info).ok) {
-            await writeFile(root + "/" + prefix + "-actual.png", bytes);
+            const report = await diagnose(
+              bytes,
+              expected.info.blobDigest,
+              { get: async () => reference },
+              ".firebase/tablet-failure/" + prefix,
+            );
+            console.error(report);
             throw Error("PNG mismatch " + prefix);
           }
         } else {
