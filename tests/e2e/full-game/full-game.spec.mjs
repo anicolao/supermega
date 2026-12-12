@@ -1,4 +1,3 @@
-import assert from "node:assert/strict";
 import {
   advance,
   create,
@@ -99,10 +98,21 @@ export async function play({ pages: [p], step, room }) {
       for (const [j, [serial, cell, pending]] of moves.entries()) {
         const card = await showCard(p, "box-" + serial);
         const well = card.locator('[data-cell="' + cell + '"]');
-        const rect = await well.evaluate((el) =>
-          el.getBoundingClientRect().toJSON(),
-        );
-        assert.ok(rect.width >= 44 && rect.height >= 44, JSON.stringify(rect));
+        // Firestore acknowledgments can replace the tray between locator calls.
+        // Find and measure the live buttons together in the same browser task.
+        await expect
+          .poll(() =>
+            card.locator("button.number-cell").evaluateAll((buttons) => {
+              if (buttons.length !== 9) return 0;
+              return Math.min(
+                ...buttons.map((button) => {
+                  const { width, height } = button.getBoundingClientRect();
+                  return Math.min(width, height);
+                }),
+              );
+            }),
+          )
+          .toBeGreaterThanOrEqual(44);
         await well.tap();
         await expect(well).toHaveAttribute("aria-pressed", "true");
         if (pending)
