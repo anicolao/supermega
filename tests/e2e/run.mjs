@@ -1,3 +1,4 @@
+import { checkEmulators } from "./helpers/emulators.mjs";
 import { checkSuite } from "@anicolao/e2e/suite";
 import { candidateDigest } from "@anicolao/e2e/candidate";
 import { createHash } from "node:crypto";
@@ -19,8 +20,7 @@ const write = (path, value) =>
 const mode = process.argv[2];
 assert.ok(["capture", "compare"].includes(mode));
 const comparing = mode === "compare";
-assert.equal(process.env.FIRESTORE_EMULATOR_HOST, "127.0.0.1:8697");
-assert.equal(process.env.FIREBASE_AUTH_EMULATOR_HOST, "127.0.0.1:9697");
+await checkEmulators();
 Object.assign(process.env, {
   VITE_EMULATOR_HOST: "127.0.0.1",
   VITE_USE_FIREBASE_EMULATORS: "true",
