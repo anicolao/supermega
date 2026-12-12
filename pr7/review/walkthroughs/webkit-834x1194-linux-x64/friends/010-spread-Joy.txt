@@ -1,0 +1,84 @@
+- button "Game menu": SUPER MEGA LUCKY BOX Menu
+- main:
+  - paragraph: ROUND 1 / 4 · 2 / 9
+  - heading "Lucky 4" [level=1]
+  - img "Number card reverse": SUPER MEGA LUCKY BOX
+  - img "Number card 4": 4 4
+  - text: Waiting for players
+  - button "Scores"
+  - list "Previous draws this round":
+    - listitem:
+      - img "Number card 1": 1 1
+  - navigation "Player areas":
+    - 'button "Alex Score so far: 0 Stars this round: 0 Moons total: 0"':
+      - strong: Alex
+      - text: 0 pts 0 0
+    - 'button "Joy Score so far: 0 Stars this round: 0 Moons total: 0" [pressed]':
+      - strong: Joy
+      - text: 0 pts 0 0
+  - heading "Joy" [level=2]
+  - img "Lightning token"
+  - text: "4"
+  - img "Moon token"
+  - text: 0 0
+  - status: Tap a number. Lightning spends automatically.
+  - article "Lucky Box 48":
+    - text: LUCKY BOX
+    - button "Box 48, row 1, column 1, number 4": "4"
+    - button "Box 48, row 1, column 2, number 5": "5"
+    - button "Box 48, row 1, column 3, number 6": "6"
+    - 'img "Box 48, row 1 bonus: Any number, unearned"'
+    - button "Box 48, row 2, column 1, number 7": "7"
+    - button "Box 48, row 2, column 2, number 8": "8"
+    - button "Box 48, row 2, column 3, number 9": "9"
+    - 'img "Box 48, row 2 bonus: No bonus, unearned"'
+    - button "Box 48, row 3, column 1, number 9": "9"
+    - button "Box 48, row 3, column 2, number 7": "7"
+    - button "Box 48, row 3, column 3, number 8": "8"
+    - 'img "Box 48, row 3 bonus: Any number, unearned"'
+    - 'img "Box 48, column 1 bonus: Star, unearned"'
+    - 'img "Box 48, column 2 bonus: Lightning, unearned"'
+    - 'img "Box 48, column 3 bonus: Lightning, unearned"'
+    - text: "48"
+    - button "Enlarge Lucky Box 48"
+  - article "Lucky Box 26":
+    - text: LUCKY BOX
+    - button "Box 26, row 1, column 1, number 1, marked" [pressed]: "1"
+    - button "Box 26, row 1, column 2, number 2": "2"
+    - button "Box 26, row 1, column 3, number 3": "3"
+    - 'img "Box 26, row 1 bonus: Number 9, unearned"': "9"
+    - button "Box 26, row 2, column 1, number 3": "3"
+    - button "Box 26, row 2, column 2, number 1": "1"
+    - button "Box 26, row 2, column 3, number 2": "2"
+    - 'img "Box 26, row 2 bonus: Number 8, unearned"': "8"
+    - button "Box 26, row 3, column 1, number 4": "4"
+    - button "Box 26, row 3, column 2, number 5": "5"
+    - button "Box 26, row 3, column 3, number 6": "6"
+    - 'img "Box 26, row 3 bonus: Number 7, unearned"': "7"
+    - 'img "Box 26, column 1 bonus: Number 5, unearned"': "5"
+    - 'img "Box 26, column 2 bonus: Number 6, unearned"': "6"
+    - 'img "Box 26, column 3 bonus: Number 4, unearned"': "4"
+    - text: "26"
+    - button "Enlarge Lucky Box 26"
+  - navigation "Joy’s cards"
+  - button "Undo" [disabled]
+  - button "Ready" [disabled]
+  - article "Lucky Box 09":
+    - text: LUCKY BOX
+    - button "Box 09, row 1, column 1, number 4": "4"
+    - button "Box 09, row 1, column 2, number 5": "5"
+    - button "Box 09, row 1, column 3, number 6": "6"
+    - 'img "Box 09, row 1 bonus: Number 3, unearned"': "3"
+    - button "Box 09, row 2, column 1, number 6": "6"
+    - button "Box 09, row 2, column 2, number 5": "5"
+    - button "Box 09, row 2, column 3, number 4": "4"
+    - 'img "Box 09, row 2 bonus: Number 2, unearned"': "2"
+    - button "Box 09, row 3, column 1, number 7": "7"
+    - button "Box 09, row 3, column 2, number 8": "8"
+    - button "Box 09, row 3, column 3, number 9": "9"
+    - 'img "Box 09, row 3 bonus: Number 1, unearned"': "1"
+    - 'img "Box 09, column 1 bonus: Moon, unearned"'
+    - 'img "Box 09, column 2 bonus: Number 9, unearned"': "9"
+    - 'img "Box 09, column 3 bonus: Number 7, unearned"': "7"
+    - text: "09"
+    - button "Enlarge Lucky Box 09"
