@@ -1,0 +1,20 @@
+- button "Game menu": SUPER MEGA LUCKY BOX Menu
+- main:
+  - paragraph: ROUND 1 / 4 · 0 / 9
+  - heading "Pick your luck." [level=1]
+  - img "Number card reverse": SUPER MEGA LUCKY BOX
+  - text: Waiting for players
+  - button "Scores"
+  - navigation "Player areas":
+    - 'button "Alex Score so far: 0 Stars this round: 0 Moons total: 0" [pressed]':
+      - strong: Alex
+      - text: 0 pts 0 0
+    - 'button "Joy Score so far: 0 Stars this round: 0 Moons total: 0"':
+      - strong: Joy
+      - text: 0 pts 0 0
+  - heading "Alex" [level=2]
+  - img "Lightning token"
+  - text: "4"
+  - img "Moon token"
+  - text: 0 0 Choosing their cards…
+  - img "Lucky Box reverse": SUPER MEGA LUCKY BOX

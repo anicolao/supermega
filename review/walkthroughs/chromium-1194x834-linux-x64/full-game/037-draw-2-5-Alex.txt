@@ -1,0 +1,111 @@
+- button "Game menu": SUPER MEGA LUCKY BOX Menu
+- main:
+  - paragraph: ROUND 3 / 4 · 6 / 9
+  - heading "Lucky 3" [level=1]
+  - img "Number card reverse": SUPER MEGA LUCKY BOX
+  - img "Number card 3": 3 3
+  - text: Waiting for players
+  - button "Scores"
+  - list "Previous draws this round":
+    - listitem:
+      - img "Number card 1": 1 1
+    - listitem:
+      - img "Number card 9": 9 9
+    - listitem:
+      - img "Number card 7": 7 7
+    - listitem:
+      - img "Number card 2": 2 2
+    - listitem:
+      - img "Number card 2": 2 2
+  - navigation "Player areas":
+    - 'button "Alex Score so far: 1 Stars this round: 1 Moons total: 3" [pressed]':
+      - strong: Alex
+      - text: 1 pts 1 3
+  - heading "Alex" [level=2]
+  - img "Lightning token"
+  - text: "8"
+  - img "Moon token"
+  - text: 3 1
+  - status: Marked 4 · bonus applied.
+  - article "Lucky Box 34":
+    - text: LUCKY BOX
+    - button "Box 34, row 1, column 1, number 1, marked" [pressed]: "1"
+    - button "Box 34, row 1, column 2, number 2, marked" [pressed]: "2"
+    - button "Box 34, row 1, column 3, number 3, marked" [pressed]: "3"
+    - 'img "Box 34, row 1 bonus: Number 4, applied"': "4"
+    - button "Box 34, row 2, column 1, number 7, marked" [pressed]: "7"
+    - button "Box 34, row 2, column 2, number 8, marked" [pressed]: "8"
+    - button "Box 34, row 2, column 3, number 9, marked" [pressed]: "9"
+    - 'img "Box 34, row 2 bonus: Number 5, applied"': "5"
+    - button "Box 34, row 3, column 1, number 8, marked" [pressed]: "8"
+    - button "Box 34, row 3, column 2, number 9, marked" [pressed]: "9"
+    - button "Box 34, row 3, column 3, number 7, marked" [pressed]: "7"
+    - 'img "Box 34, row 3 bonus: Number 6, applied"': "6"
+    - 'img "Box 34, column 1 bonus: Moon, applied"'
+    - 'img "Box 34, column 2 bonus: Moon, applied"'
+    - 'img "Box 34, column 3 bonus: Moon, applied"'
+    - text: "34"
+    - button "Enlarge Lucky Box 34"
+  - article "Lucky Box 37":
+    - text: LUCKY BOX
+    - button "Box 37, row 1, column 1, number 1, marked" [pressed]: "1"
+    - button "Box 37, row 1, column 2, number 2, marked" [pressed]: "2"
+    - button "Box 37, row 1, column 3, number 3, marked" [pressed]: "3"
+    - 'img "Box 37, row 1 bonus: Any number, applied"'
+    - button "Box 37, row 2, column 1, number 2, marked" [pressed]: "2"
+    - button "Box 37, row 2, column 2, number 3, marked" [pressed]: "3"
+    - button "Box 37, row 2, column 3, number 1, marked" [pressed]: "1"
+    - 'img "Box 37, row 2 bonus: No bonus, unearned"'
+    - button "Box 37, row 3, column 1, number 4, marked" [pressed]: "4"
+    - button "Box 37, row 3, column 2, number 5, marked" [pressed]: "5"
+    - button "Box 37, row 3, column 3, number 6, marked" [pressed]: "6"
+    - 'img "Box 37, row 3 bonus: Any number, applied"'
+    - 'img "Box 37, column 1 bonus: Lightning, applied"'
+    - 'img "Box 37, column 2 bonus: Lightning, applied"'
+    - 'img "Box 37, column 3 bonus: Star, applied"'
+    - text: "37"
+    - button "Enlarge Lucky Box 37"
+  - article "Lucky Box 52":
+    - text: LUCKY BOX
+    - button "Box 52, row 1, column 1, number 1, marked" [pressed]: "1"
+    - button "Box 52, row 1, column 2, number 2, marked" [pressed]: "2"
+    - button "Box 52, row 1, column 3, number 3, marked" [pressed]: "3"
+    - 'img "Box 52, row 1 bonus: Number 4, applied"': "4"
+    - button "Box 52, row 2, column 1, number 2, marked" [pressed]: "2"
+    - button "Box 52, row 2, column 2, number 3": "3"
+    - button "Box 52, row 2, column 3, number 1, marked" [pressed]: "1"
+    - 'img "Box 52, row 2 bonus: Number 5, unearned"': "5"
+    - button "Box 52, row 3, column 1, number 7, marked" [pressed]: "7"
+    - button "Box 52, row 3, column 2, number 8, marked" [pressed]: "8"
+    - button "Box 52, row 3, column 3, number 9": "9"
+    - 'img "Box 52, row 3 bonus: Number 6, unearned"': "6"
+    - 'img "Box 52, column 1 bonus: Double lightning, applied"'
+    - 'img "Box 52, column 2 bonus: Moon, unearned"'
+    - 'img "Box 52, column 3 bonus: Moon, unearned"'
+    - text: "52"
+    - button "Enlarge Lucky Box 52"
+  - article "Lucky Box 48":
+    - text: LUCKY BOX
+    - button "Box 48, row 1, column 1, number 4, marked" [pressed]: "4"
+    - button "Box 48, row 1, column 2, number 5, marked" [pressed]: "5"
+    - button "Box 48, row 1, column 3, number 6": "6"
+    - 'img "Box 48, row 1 bonus: Any number, unearned"'
+    - button "Box 48, row 2, column 1, number 7, marked" [pressed]: "7"
+    - button "Box 48, row 2, column 2, number 8": "8"
+    - button "Box 48, row 2, column 3, number 9": "9"
+    - 'img "Box 48, row 2 bonus: No bonus, unearned"'
+    - button "Box 48, row 3, column 1, number 9": "9"
+    - button "Box 48, row 3, column 2, number 7": "7"
+    - button "Box 48, row 3, column 3, number 8": "8"
+    - 'img "Box 48, row 3 bonus: Any number, unearned"'
+    - 'img "Box 48, column 1 bonus: Star, unearned"'
+    - 'img "Box 48, column 2 bonus: Lightning, unearned"'
+    - 'img "Box 48, column 3 bonus: Lightning, unearned"'
+    - text: "48"
+    - button "Enlarge Lucky Box 48"
+  - navigation "Alex’s cards":
+    - button "Previous cards" [disabled]: Prev
+    - text: 1/2
+    - button "Next cards": Next
+  - button "Undo"
+  - button "Ready"

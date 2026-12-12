@@ -1,0 +1,55 @@
+- button "Game menu": SUPER MEGA LUCKY BOX Menu
+- main:
+  - paragraph: ROUND 4 / 4 · 9 / 9
+  - heading "Mega finish!" [level=1]
+  - img "Number card reverse": SUPER MEGA LUCKY BOX
+  - img "Number card 2": 2 2
+  - paragraph: Alex wins!
+  - button "Play again"
+  - list "Previous draws this round":
+    - listitem:
+      - img "Number card 4": 4 4
+    - listitem:
+      - img "Number card 7": 7 7
+    - listitem:
+      - img "Number card 2": 2 2
+    - listitem:
+      - img "Number card 5": 5 5
+    - listitem:
+      - img "Number card 6": 6 6
+    - listitem:
+      - img "Number card 5": 5 5
+    - listitem:
+      - img "Number card 9": 9 9
+    - listitem:
+      - img "Number card 9": 9 9
+  - region "Player score sheets":
+    - article "Alex’s scorecard":
+      - text: SUPER MEGA SCORECARD
+      - heading "Alex" [level=3]
+      - text: ROUND BOXES STARS POINTS 1 0 × 15
+      - group "0 stars collected this round":
+        - 'img "1 star: 1 point total, unclaimed"': "1"
+        - 'img "2 stars: 4 points total, unclaimed"': "4"
+        - 'img "3 stars: 9 points total, unclaimed"': "9"
+      - strong: "0"
+      - text: 2 0 × 12
+      - group "0 stars collected this round":
+        - 'img "1 star: 1 point total, unclaimed"': "1"
+        - 'img "2 stars: 4 points total, unclaimed"': "4"
+        - 'img "3 stars: 9 points total, unclaimed"': "9"
+      - strong: "0"
+      - text: 3 2 × 10
+      - group "1 star collected this round":
+        - 'img "1 star: 1 point total, claimed"': "1"
+        - 'img "2 stars: 4 points total, unclaimed"': "4"
+        - 'img "3 stars: 9 points total, unclaimed"': "9"
+      - strong: "21"
+      - text: 4 1 × 8
+      - group "0 stars collected this round":
+        - 'img "1 star: 1 point total, unclaimed"': "1"
+        - 'img "2 stars: 4 points total, unclaimed"': "4"
+        - 'img "3 stars: 9 points total, unclaimed"': "9"
+      - strong: "8"
+      - text: Unfinished boxes +6 Moon bonus +6 MEGA TOTAL
+      - strong: "41"

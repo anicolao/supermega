@@ -1,0 +1,42 @@
+- button "Game menu": SUPER MEGA LUCKY BOX Menu
+- main:
+  - paragraph: A LITTLE LUCK. A LOVELY CHAIN REACTION.
+  - heading "Let’s make some MEGA luck." [level=1]:
+    - text: Let’s make some
+    - emphasis: MEGA
+    - text: luck.
+  - navigation:
+    - button "New table" [pressed]
+    - button "Join friends"
+  - text: Your name
+  - textbox "Your name": Alex
+  - text: Play style
+  - combobox "Play style":
+    - option "Just me" [selected]
+    - option "Friends on their own screens"
+    - option "Around one tabletop"
+  - text: Seats
+  - combobox "Seats" [disabled]:
+    - option "1" [selected]
+    - option "2"
+    - option "3"
+    - option "4"
+    - option "5"
+    - option "6"
+  - button "Create a table"
+  - button "How to play"
+  - complementary "Lucky Box game pieces":
+    - img "Lucky Box reverse": SUPER MEGA LUCKY BOX
+    - article "Lucky Box 01":
+      - text: LUCKY BOX 1 2 3
+      - 'img "Box 01, row 1 bonus: Number 7, unearned"': "7"
+      - text: 2 3 1
+      - 'img "Box 01, row 2 bonus: Number 8, unearned"': "8"
+      - text: 4 5 6
+      - 'img "Box 01, row 3 bonus: Star, unearned"'
+      - 'img "Box 01, column 1 bonus: Double lightning, applied"'
+      - 'img "Box 01, column 2 bonus: Double lightning, unearned"'
+      - 'img "Box 01, column 3 bonus: Double lightning, unearned"'
+      - text: "01"
+    - img "Number card 7": 7 7
+    - img "Lightning token"
