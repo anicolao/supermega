@@ -106,11 +106,15 @@ export async function play({ pages, step, room }) {
   await step(
     "zooming",
     "Enlarge Alex’s first card",
-    "The first card is moving into the inspector",
-    () =>
-      expect(
+    "The first card is moving into the inspector and the draw timer has paused",
+    async () => {
+      await expect(
         host.locator("#inspector[data-zoom=opening] [data-card-id=box-1]"),
-      ).toBeVisible(),
+      ).toBeVisible();
+      await expect(host.locator("[data-auto-status]")).toHaveText(
+        "Draw paused for review",
+      );
+    },
   );
   await release(host);
   await step(
@@ -155,6 +159,11 @@ export async function play({ pages, step, room }) {
     "Mark a one on each screen",
     "Both independent choices are visible on their own cards",
     async () => {
+      await both((p) =>
+        expect(p.locator("[data-auto-status]")).toHaveText(
+          "Waiting for players",
+        ),
+      );
       await expect(host.locator(cell(1))).toHaveAttribute(
         "aria-pressed",
         "true",
@@ -185,6 +194,12 @@ export async function play({ pages, step, room }) {
     "The countdown disappears and the current number remains",
     async () => {
       await expect(host.locator(countdown)).toHaveCount(0);
+      await both((p) =>
+        expect(p.locator(".seat-tabs strong")).toHaveText([
+          "Alex · Ready",
+          "Joy",
+        ]),
+      );
       await both((p) =>
         expect(p.locator(".live-number .number-orbit b")).toHaveText("1"),
       );
