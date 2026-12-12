@@ -22,6 +22,7 @@ const comparing = mode === "compare";
 assert.equal(process.env.FIRESTORE_EMULATOR_HOST, "127.0.0.1:8697");
 assert.equal(process.env.FIREBASE_AUTH_EMULATOR_HOST, "127.0.0.1:9697");
 Object.assign(process.env, {
+  VITE_EMULATOR_HOST: "127.0.0.1",
   VITE_USE_FIREBASE_EMULATORS: "true",
   VITE_FIREBASE_AUTH_EMULATOR_PORT: "9697",
   VITE_FIRESTORE_EMULATOR_PORT: "8697",
@@ -40,12 +41,23 @@ const index = [],
   environment = [];
 const digest = (value) =>
   "sha256:" + createHash("sha256").update(value).digest("hex");
-const profiles = [
+const allProfiles = [
   { width: 1194, height: 834 },
   { width: 834, height: 1194 },
 ];
 const stories = [full, friends];
-const engines = { chromium, webkit };
+const allEngines = { chromium, webkit };
+const selected = process.env.TABLET_ENGINE;
+const width = Number(process.env.TABLET_WIDTH);
+const engines = selected ? { [selected]: allEngines[selected] } : allEngines;
+const profiles = width
+  ? allProfiles.filter((p) => p.width === width)
+  : allProfiles;
+assert.ok(
+  profiles.length && Object.values(engines).every(Boolean),
+  "Unknown tablet profile",
+);
+
 const required = [];
 for (const engine of Object.keys(engines))
   for (const { width, height } of profiles)
@@ -59,6 +71,12 @@ const results = [];
 const source = execFileSync("git", ["rev-parse", "HEAD"], {
   encoding: "utf8",
 }).trim();
+// Do not bind uncommitted source changes to an unrelated revision.
+assert.equal(
+  execFileSync("git", ["status", "--porcelain"], { encoding: "utf8" }).trim(),
+  "",
+  "Commit changes before capturing or comparing a candidate",
+);
 const platform = process.platform + "-" + process.arch;
 async function run(browser, engine, viewport, story, room) {
   const profile = [
@@ -119,14 +137,21 @@ async function run(browser, engine, viewport, story, room) {
         views = [];
       for (const [i, p] of pages.entries()) {
         const name = story.names[i];
-        await p.waitForFunction(
-          () =>
+        await p.waitForFunction(async () => {
+          const images = Array.from(document.images);
+          await Promise.all([
+            document.fonts.ready,
+            ...images.map((img) => img.decode()),
+          ]);
+          await new Promise(requestAnimationFrame);
+          return (
             document.fonts.status === "loaded" &&
             Array.from(document.images).every(
               (x) => x.complete && x.naturalWidth > 0,
             ) &&
-            !document.querySelector(".player-zone[aria-busy=true]"),
-        );
+            !document.querySelector(".player-zone[aria-busy=true]")
+          );
+        });
         await p.waitForFunction(() =>
           document
             .getAnimations()
@@ -241,7 +266,9 @@ async function run(browser, engine, viewport, story, room) {
   } catch (error) {
     for (const [i, p] of pages.entries()) {
       console.error((await p.locator("body").innerText()).slice(0, 500));
-      await p.screenshot({ path: ".firebase/error-" + i + ".png" });
+      await p
+        .screenshot({ path: ".firebase/error-" + i + ".png" })
+        .catch(() => {});
     }
     throw error;
   } finally {
@@ -257,14 +284,18 @@ try {
   }
   // Each engine has its own deterministic room range, independent of worker order.
   await Promise.all(
-    Object.entries(engines).map(async ([engine, type], i) => {
-      let room = i * profiles.length * stories.length;
+    Object.entries(engines).map(async ([engine, type]) => {
       const browser = await type.launch();
       try {
-        for (const viewport of profiles)
+        for (const viewport of profiles) {
+          const slot =
+            Object.keys(allEngines).indexOf(engine) * allProfiles.length +
+            allProfiles.indexOf(viewport);
+          let room = slot * stories.length;
           for (const story of stories) {
             await run(browser, engine, viewport, story, ++room);
           }
+        }
       } finally {
         await browser.close();
       }
