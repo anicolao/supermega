@@ -1,0 +1,42 @@
+name: Tablet walkthroughs
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+concurrency:
+  group: tablet-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tablet:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.18.1
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run tablet:capture
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tablet-candidates
+          path: .firebase/tablet-review/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Independently repeat every step and compare PNG bytes
+        run: npm run tablet:compare
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: tablet-failure
+          path: |
+            .firebase/error-*.png
+            .firebase/tablet-review/**/*-actual.png
