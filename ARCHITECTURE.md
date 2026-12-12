@@ -30,7 +30,7 @@ Personal screens have readable cards, contextual enlargement, and persistent pla
 
 ## Review workflow
 
-The shared e2e library owns the reusable screenshot/DOM viewer. Supermega's build supplies its title and an empty index. The [tablet suite](e2e/README.md) generates a separate populated viewer from production UI sessions, then runs a fresh byte-exact comparison. The PR artifacts are candidates for human review.
+The shared e2e library owns the reusable screenshot/DOM viewer. The [tablet suite](e2e/README.md) captures production UI sessions and compares a fresh playthrough byte for byte. Before publishing, a read-only job checks that all four browser and orientation artifacts match the build revision and verifies the PNG hashes. It combines the stories under each deployment’s `review/` directory. Main and retained previews share identical PNGs by SHA-256 in `walkthrough-images/`. The viewer keeps the captures labeled as candidates awaiting human review.
 
 ## Static delivery and WebKit transport
 

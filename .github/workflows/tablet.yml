@@ -1,5 +1,5 @@
 name: Tablet walkthroughs
-on: [pull_request, workflow_dispatch]
+on: [workflow_call, workflow_dispatch]
 permissions:
   contents: read
 concurrency:
@@ -41,6 +41,8 @@ jobs:
           retention-days: 14
       - name: Independently repeat every step and compare PNG bytes
         run: npm run tablet:compare
+      - name: Check actual size, shrink-to-fit and step links
+        run: node tests/e2e/viewer.mjs
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
