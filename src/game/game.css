@@ -101,7 +101,7 @@
   position: absolute;
   left: 27%;
   top: 27%;
-  width: 310px;
+  width: min(310px, 66%);
   transform: rotate(9deg);
 }
 .front-number {
