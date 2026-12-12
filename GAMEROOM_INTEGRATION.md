@@ -9,7 +9,7 @@ https://anicolao.github.io/supermega/?launch=create&table=0A10B203&name=Alex
 https://anicolao.github.io/supermega/?launch=join&table=0A10B203&name=Robin
 ```
 
-Eight-character alphanumeric codes include Game Room's hexadecimal `0` and `1`. The host creates a normal six-seat friends lobby and chooses Start once friends arrive. Guests arriving first subscribe and wait; they never create the game. Names are preferences, while Firebase UIDs remain local to this game. Reopening either URL is idempotent; existing seats keep their recorded names. A new identity cannot take over another host's table. Successful invitations become ordinary `?table=CODE` URLs in the same deployment directory, so refresh does not repeat a launch. Legacy `returnTo` links remain optional, HTTP(S)-only, and available under More.
+Eight-character alphanumeric codes include Game Room's hexadecimal `0` and `1`. The host creates a normal six-seat friends lobby and chooses Start once friends arrive. Guests arriving first subscribe and wait; they never create the game. Names are preferences, while Firebase UIDs remain local to this game. Reopening either URL is idempotent; existing seats keep their recorded names. A new identity cannot take over another host's table. Successful invitations become ordinary `?table=CODE` URLs in the same deployment directory, so refresh does not repeat a launch. Legacy `returnTo` links remain optional, HTTP(S)-only, and available from the game menu.
 
 `/gameroom-launch.json` advertises protocol `gameroom-url`, version 1, game `supermega`. The game's independent event protocol remains version 2.
 
@@ -38,7 +38,7 @@ npm run catalog:gameroom
 
 It finds an existing Super Mega document by ID, title, or canonical WebURL before planning one write. Existing document IDs, `URL`, `Hidden`, and unrelated fields remain untouched. New entries are Game Room-only (`Hidden: true` applies to tabletop, not Game Room). An update-time or nonexistence precondition prevents overwriting concurrent edits. Applying requires the deployed launch manifest and a working public-CORS cover, and writes a private backup of only the target record. No bulk seeding or catalog migration occurs.
 
-The proposed record is `Applications/supermega`, with title Super Mega Lucky Box, `GameroomEnabled: integrated`, canonical WebURL `https://anicolao.github.io/supermega/`, and the cover URL above. For PR #2 review, this single entry is active with WebURL and Icon pointing to `https://supermega-anicolao--pr2-ihl3wxr4.web.app/` (preview expiry: December 19, 2026). After merge and a successful Pages deployment, `npm run catalog:gameroom -- --apply` updates the same document to the canonical Pages URLs above. No other catalog entries were changed.
+The canonical target is `Applications/supermega`, with title Super Mega Lucky Box, `GameroomEnabled: integrated`, canonical WebURL `https://anicolao.github.io/supermega/`, and the cover URL above. During PR #2 review, this single entry was active with WebURL and Icon pointing to `https://supermega-anicolao--pr2-ihl3wxr4.web.app/` (preview expiry: December 19, 2026). After merge and a successful Pages deployment, `npm run catalog:gameroom -- --apply` updates the same document to the canonical Pages URLs above. No other catalog entries were changed.
 
 ## Isolated integration checks
 

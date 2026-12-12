@@ -2,7 +2,7 @@
 
 Physical game pieces use imagegen artwork as their visible foundation. Painted enamel card bodies, antique-gold inlay, ivory number recesses, lacquered wooden tokens, and a felt/leather mat replace the original markup-drawn appearance. Cream paper and large dark typography keep information legible inside that graphical treatment.
 
-The built-in imagegen tool produced all 16 artwork assets. No API/CLI fallback was used. Fontsource’s locally bundled Lilita One and DM Sans supply live lettering and numerals; generated images contain no changing game data. This is original artwork, not the publisher’s illustrations.
+The built-in imagegen tool produced the 16 original artwork assets and two later additions. No API/CLI fallback was used. Fontsource’s locally bundled Lilita One and DM Sans supply live lettering and numerals; generated images contain no changing game data. This is original artwork, not the publisher’s illustrations.
 
 ## Assets and prompts
 
@@ -14,14 +14,15 @@ The built-in imagegen tool produced all 16 artwork assets. No API/CLI fallback w
 
 | Asset IDs | Graphical role | Smallest intended use |
 | --- | --- | --- |
-| card, lilac, sage, honey, sky, rose | Six matching illustrated card bodies; quiet inner face and empty nameplate | Approximately 264 px wide on the smallest phone scene |
+| card, lilac, sage, honey, sky, rose | Six matching illustrated card bodies; quiet inner face and empty nameplate | About 264 px in the original phone study. Smaller overview cards open the enlarged action surface |
 | well | Generated ivory recess and gold rim, repeated beneath live numerals | At least 44 px high in interactive grids |
 | bolt, moon | Carved, lacquered token cutouts, also used as graphical rewards | 80–118 px standalone, about 32 px redundant count ornament |
 | star | Printed reward and scoring artwork, not an additional physical token | 22 px secondary score-row icon; larger on cards |
-| number | Illustrated portrait number card with quiet blank medallion | 65 px wide in compact draw; larger in collection |
+| number | Illustrated portrait number card with quiet blank medallion | 65 px in compact draw. Earlier draws use smaller history slots |
 | back, numberback | Separately composed square and portrait reverse artwork, empty central cartouche | Same dimensions as corresponding front |
 | score | Illustrated portrait scorecard stock with quiet interior | About 250 px wide on the smallest phone |
 | marker | Painted ivory/forest-green marker cutout | About 240 px wide |
+| action-button, zoom | Contextual action face and magnifier cue | Controls use a 44 px minimum hit target, including whole-card phone targets |
 | mat | Illustrated sage felt and leather game surface | Phone player area through 4K tabletop |
 
 Every generation brief specified intended use, smallest size, material, silhouette, palette, quiet information regions, transparency, and excluded text/numbers. Five colorway edits referenced the coral body and preserved its geometry and ivory/gold regions. The number-card reverse referenced the square reverse and was recomposed for portrait rather than stretched.
@@ -43,13 +44,13 @@ All physical families from the [Gamewright rules](https://gamewright.com/images/
 
 ## Review evidence and limits
 
-`npm test` checks real Chromium rendering at small-phone, phone, tablet portrait/landscape, laptop, and 4K tabletop sizes. It verifies that generated images load, layouts do not overflow, and interactive cells/inspection actions remain at least 44×44 px. It exercises immediate marking, multi-step undo, invalid-action feedback, keyboard marking, inspection state/identity, focus restoration, reset, filters, reverses, player variants, and token selection.
+`npm test` runs unit tests. The original gallery diagnostic (`npm run review:gallery`) checks Chromium rendering at small-phone, phone, tablet portrait/landscape, laptop, and 4K tabletop sizes. It verifies that generated images load, layouts do not overflow, and interactive cells/inspection actions remain at least 44×44 px. It exercises immediate marking, multi-step undo, invalid-action feedback, keyboard marking, inspection state/identity, focus restoration, reset, filters, reverses, player variants, and token selection.
 
 `docs/review/` contains screenshots of assembled components at actual CSS sizes, crowded scenes, contextual invalid-action feedback, dark and grayscale tables, contextual inspection, tokens, scorecards, and tabletop composition. `checks.json` records dimensions and hit areas. A layer breakdown in the gallery exposes the actual generated bodies, wells, live numerals, and token artwork.
 
 Manually inspected the assembled phone and laptop scenes, scorecard, token collection, and tabletop composition. Required values remain separate from material and ornament. Routine marks apply immediately with visible Undo on the affected card and in the persistent feedback area. Invalid actions receive a contextual message without changing the well’s appearance. Artificial preview, unavailable, and rejected specimens have been removed. Reduced-motion styling removes transitions; the fixture advances only through user actions.
 
-Art approval and real-device recognition/viewing-distance checks remain outstanding. Passing browser checks is not art approval. Exact deck data, rules/bonus-chain authority, multiplayer, persistence, and a production shared-table controller remain future work.
+The original art was approved. The game now includes the deck, rules, multiplayer, persistence and shared-table control. [Gameplay acceptance](e2e/README.md) covers the separate tablet review. Real-device recognition and viewing-distance checks remain outstanding.
 
 ## Interaction and registration refinement
 

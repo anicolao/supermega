@@ -7,6 +7,14 @@ concurrency:
   cancel-in-progress: true
 jobs:
   tablet:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+        width: [1194, 834]
+    env:
+      TABLET_ENGINE: ${{ matrix.engine }}
+      TABLET_WIDTH: ${{ matrix.width }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -22,11 +30,11 @@ jobs:
           distribution: temurin
           java-version: '21'
       - run: npm ci
-      - run: npx playwright install --with-deps chromium webkit
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
       - run: npm run tablet:capture
       - uses: actions/upload-artifact@v4
         with:
-          name: tablet-candidates
+          name: tablet-candidates-${{ matrix.engine }}-${{ matrix.width }}
           path: .firebase/tablet-review/
           if-no-files-found: error
           compression-level: 0
@@ -36,7 +44,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: tablet-failure
+          name: tablet-failure-${{ matrix.engine }}-${{ matrix.width }}
           path: |
             .firebase/error-*.png
             .firebase/tablet-review/**/*-actual.png

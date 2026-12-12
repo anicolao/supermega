@@ -52,7 +52,7 @@ These are project review defaults, measured at 100% browser zoom in CSS pixels. 
 | Essential gameplay number | At least 16 px font size, with clear counters and sufficient surrounding space |
 | Required supporting text | Aim for at least 14 px; reflow or move supplementary explanation out of a small piece |
 | Essential vector stroke or gap | Aim for at least 2 px after scaling; inspect diagonal strokes and internal gaps |
-| Interactive hit area | At least 44 × 44 px, without overlapping neighboring targets |
+| Interactive hit area | At least 44 × 44 px, without overlapping neighboring targets. Phone overview cards are single targets. Marking wells are interactive in the enlarged view |
 
 Do not count transparent margins as symbol size. Do not satisfy a target by enlarging a border around a tiny glyph. Tabletop pieces may need substantially larger symbols because players view them from farther away and different orientations. A large hit area does not compensate for an unreadable symbol.
 
@@ -86,7 +86,7 @@ Example brief: “Building illustration for a game tile displayed at 64 × 64 CS
 3. Check that the identity, required value, and current interaction state can be recognized separately. Compare similar symbols side by side and check a grayscale rendering for color-only distinctions.
 4. Check the smallest phone layout and intended tabletop viewing distance on real hardware when available. Record hardware checks still outstanding.
 5. Inspect source art after downsampling. If fine details disappear, merge, shimmer, or resemble extra symbols, simplify the art rather than sharpening the noise.
-6. Capture evidence at actual display size, including a crowded scene and selected/unavailable states. Enlarged gallery art alone is insufficient.
+6. Capture evidence at actual display size, including a crowded scene and meaningful decisions such as selected offers and pending rewards. Do not add artificial unavailable states to wells. Enlarged gallery art alone is insufficient.
 7. Evaluate usability separately from screenshot consistency. Pixel matching and route parity prove that renderings agree; they do not prove that players can recognize symbols, read values, distinguish decoration from game objects, or select targets. Check rendered symbol sizes and non-overlapping hit areas, and perform a human recognition and interaction review at normal scale. Record any human or hardware checks still outstanding rather than treating passing screenshot tests as approval.
 
 Reject an asset or layout when it looks attractive enlarged but requires zooming, reading a tiny label, or opening a dialog to understand an ordinary game decision. Simplify the artwork, increase the information-bearing area, or change the layout before approval.
