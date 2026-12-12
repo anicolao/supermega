@@ -187,7 +187,9 @@ async function run(browser, engine, viewport, story, room) {
           dir + "/" + String(number).padStart(3, "0") + "-" + id + "-" + name;
         const image = prefix + ".png",
           dom = prefix + ".txt";
-        const bytes = await p.screenshot({ caret: "hide" });
+        // The UI conditions above have a 2s limit. PNG readback and encoding
+        // can take longer on hosted WebKit runners, especially on first use.
+        const bytes = await p.screenshot({ caret: "hide", timeout: 10000 });
         const info = identifyPng(bytes);
         assert.equal(info.width, viewport.width);
         assert.equal(info.height, viewport.height);
