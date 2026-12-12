@@ -1798,7 +1798,8 @@ body:has(.game-page) .inspection-feedback {
   .game-status .live-deck { width: 66px; top: 4px; left: 20px; }
   .game-status .live-number { width: 72px; bottom: 2px; right: 12px; }
   .game-status .draw-control { align-items: flex-end; text-align: right; gap: 0; }
-  .game-status .draw-control [data-auto-status] { min-height: 0; }
+  /* Leave room for antialiased glyph edges when the status line repaints. */
+  .game-status .draw-control [data-auto-status] { min-height: 0; padding-inline: 3px; }
   .game-status .countdown-burst { width: 100px; height: 100px; }
   .game-status .countdown-burst strong { font-size: 58px; }
   .game-status .countdown-caption { font-size: 9px; }
