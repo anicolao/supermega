@@ -27,7 +27,7 @@
     "qrcode": "^1.5.4"
   },
   "devDependencies": {
-    "@anicolao/e2e": "git+https://github.com/anicolao/e2e.git#20336938933d89799837d98534d560c946dbb1d7",
+    "@anicolao/e2e": "git+https://github.com/anicolao/e2e.git#25fe1c4c525e59d476937afa3c9c3a69a8c7dade",
     "@firebase/rules-unit-testing": "6.0.0",
     "@playwright/test": "^1.61.1",
     "@types/node": "^26.6.6",

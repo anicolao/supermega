@@ -24,7 +24,7 @@ Open http://localhost:5197/. Create a solo game, invite friends on their own scr
 - `/tabletop/?table=CODE`: shared table with visible player areas and per-seat rotation on large displays; smaller screens switch between seats.
 - `/gallery/`: approved component collection and its original interaction fixture.
 - `/gallery/tabletop/`: original tabletop artwork study.
-- `/review/`: shared viewer shell for published stories. [First-pass tablet candidates](e2e/README.md) ship separately in Actions artifacts.
+- `/review/`: [hosted walkthroughs](https://anicolao.github.io/supermega/review/) with tablet screenshots, paired player views and accessible DOM snapshots.
 
 A shared-table creation seats the requested local players under the table browser's anonymous account. A friends table gives each browser its own seat. Friends tables can also use the tabletop presentation, with each participant making their own choices on their device. Share the full invitation link or QR code to stay on the same build and Firebase scope.
 
@@ -75,7 +75,7 @@ npm run preview
 
 `npm test` runs engine unit tests, including complete four-round games for every player count. CI performs source checks, unit tests, dedicated emulator-backed security-rule tests, and a production build. The existing Game Room integration story also runs against isolated emulators and a nested deployment base. The [tablet suite and acceptance rules](e2e/README.md) cover production gameplay in Chromium and WebKit. PR checks compare two fresh runs byte for byte. Permanent screenshot baselines await review.
 
-The viewer is implemented in the shared library and consumed via its pinned Git dependency. Run `npm run tablet:capture`, then `npm run tablet:compare` and `npm run tablet:review` for local review after installing both browsers. The deployed viewer stays empty until publication. The existing `npm run review:gallery` script is an older artwork diagnostic, not game validation.
+The viewer is implemented in the shared library and consumed via its pinned Git dependency. Open Walkthroughs in the game menu or the Review link on a PR. Screenshots open at actual size with an optional shrink-to-fit control. [Review instructions](e2e/README.md) include optional local reproduction. The existing `npm run review:gallery` script is an older artwork diagnostic, not game validation.
 
 ## Hosting and deployments
 

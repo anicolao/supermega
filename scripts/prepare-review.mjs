@@ -5,7 +5,7 @@ const directory = process.argv[2] || "public/review";
 await writeViewer(directory, {
   title: "Super Mega Lucky Box · Walkthroughs",
   emptyMessage:
-    "No approved walkthroughs are published here yet. Large-tablet candidates are available in the Tablet walkthroughs workflow artifacts on GitHub.",
+    "This local build has no walkthroughs. Open the Review link on the pull request to see the hosted captures.",
 });
 await mkdir(join(directory, "walkthroughs"), { recursive: true });
 await writeFile(join(directory, "walkthroughs/index.json"), "[]\n");

@@ -10,6 +10,8 @@ concurrency:
   group: supermega-verify-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  tablet:
+    uses: ./.github/workflows/tablet.yml
   check:
     runs-on: ubuntu-24.04
     steps:
@@ -36,8 +38,34 @@ jobs:
           name: pages-build
           path: dist
           include-hidden-files: true
+  bundle:
+    needs: [check, tablet]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.18.1
+      - uses: actions/download-artifact@v4
+        with:
+          name: pages-build
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: tablet-candidates-*
+          path: candidates
+      - run: node scripts/assemble-review.mjs dist candidates site
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pages-site
+          path: site
+          include-hidden-files: true
+          compression-level: 0
+          retention-days: 2
   deploy:
-    needs: check
+    needs: bundle
     # Only trusted same-repository branches publish under our Pages origin.
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
@@ -51,13 +79,12 @@ jobs:
       # Publish exactly the artifact produced by the successful check job.
       - uses: actions/download-artifact@v4
         with:
-          name: pages-build
+          name: pages-site
           path: dist
       - uses: peaceiris/actions-gh-pages@v4.1.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: dist
-          destination_dir: ${{ github.event_name == 'pull_request' && format('pr{0}', github.event.pull_request.number) || '' }}
           keep_files: true
       - name: Link retained preview
         if: github.event_name == 'pull_request'

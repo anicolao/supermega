@@ -4,7 +4,9 @@ The first review covers large tablets. Run **both** [stories](../tests/e2e/) wit
 
 ## Review the candidates
 
-In the **Tablet walkthroughs** Actions run for a PR, download a `tablet-candidates-<engine>-<width>` artifact for the profile you want and extract it. From the directory containing `index.html`, run `python3 -m http.server 6198 --bind 127.0.0.1` and open [the viewer](http://127.0.0.1:6198/). The viewer fetches JSON over HTTP. Choose a story and profile, advance with the arrow keys and use **Actual size** to inspect the real pixels. Each story includes accessible DOM snapshots, executable check descriptions and a generated README. Artifacts expire after 14 days.
+Open **Review** in the pull request's preview links or **Walkthroughs** in the game's menu. The [main viewer](https://anicolao.github.io/supermega/review/) follows the deployed main revision. Choose a story and profile, then use the arrow keys or step slider. The address bar links to the current step. Both player views, assertions and accessible DOM snapshots are available in the browser.
+
+Screenshots start at their original dimensions, one CSS pixel per image pixel. **Shrink to fit** appears when the views need more width or height. **Actual size** returns to the original dimensions. Neither mode enlarges a screenshot. CI checks this behavior in both browsers.
 
 | Story | What to look for |
 | --- | --- |
@@ -25,7 +27,7 @@ npm run tablet:compare
 npm run tablet:review
 ```
 
-Capture replaces the disposable `.firebase/tablet-review/` directory. Compare performs a separate build and fresh playthrough with fresh Auth and Firestore emulators. Each capture or comparison owns its emulator process, using [dedicated ports](../firebase.tablet.json) and the demo project. The production UI runs on loopback port 6197. Do not run these commands concurrently. The output viewer on port 6198 is separate from the deployed game's empty review index.
+Capture replaces the disposable `.firebase/tablet-review/` directory. Compare performs a separate build and fresh playthrough with fresh Auth and Firestore emulators. Each capture or comparison owns its emulator process, using [dedicated ports](../firebase.tablet.json) and the demo project. The production UI runs on loopback port 6197. Do not run these commands concurrently. Local reproduction is optional. CI publishes the checked candidates with the game on Pages.
 
 **Passing comparison establishes repeatability only.** The second run checks candidate files, ordered steps, required cases, view identities, PNG bytes and environment metadata. Chromium and the motion story in WebKit must paint two consecutive byte-identical frames before the single reference comparison. A mismatch fails the run and produces expected, actual and difference images for inspection. The viewer keeps the candidate label even after two identical runs. A consistently wrong screen can reproduce exactly.
 
