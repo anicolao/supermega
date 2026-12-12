@@ -427,8 +427,8 @@ function updateAuto() {
     autoDeadline = Date.now() + 3000;
   }
   const label = app.querySelector<HTMLElement>("[data-auto-status]");
-  if (label)
-    label.textContent = autoFailed
+  if (label) {
+    const status = autoFailed
       ? "Draw paused. Resume to retry."
       : autoPaused || tableMenuOpen || utility.open || inspector.isOpen
         ? "Draw paused for review"
@@ -441,6 +441,9 @@ function updateAuto() {
           : eligible
             ? `${state!.phase === "playing" && state!.turn === 9 ? "Scoring" : "Next draw"} in ${Math.max(1, Math.ceil((autoDeadline - Date.now()) / 1000))}…`
             : "Waiting for players";
+    // The timer ticks ten times a second. Leave unchanged glyphs in place.
+    if (label.textContent !== status) label.textContent = status;
+  }
   const burst = app.querySelector<HTMLElement>("[data-countdown]");
   const counting = eligible && !!autoDeadline && state!.owner === uid;
   if (burst) {
@@ -468,10 +471,12 @@ function updateAuto() {
             { duration: 420, easing: "cubic-bezier(.2,.8,.2,1)" },
           );
       }
-      burst.querySelector("[data-countdown-caption]")!.textContent =
+      const caption = burst.querySelector("[data-countdown-caption]")!;
+      const text =
         state!.phase === "playing" && state!.turn === 9
           ? "Score time!"
           : "Next draw!";
+      if (caption.textContent !== text) caption.textContent = text;
     }
   }
   if (
