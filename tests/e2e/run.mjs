@@ -138,6 +138,14 @@ async function run(browser, engine, viewport, story, room) {
         views = [];
       for (const [i, p] of pages.entries()) {
         const name = story.names[i];
+        // The inspector's pause message takes precedence over "Saving choices".
+        // Wait for the actual persisted outbox to drain before capturing its layers.
+        await p.waitForFunction(
+          () =>
+            !Object.keys(localStorage).some((key) =>
+              key.startsWith("supermega:pending:tablet-review:"),
+            ),
+        );
         await p.waitForFunction(async () => {
           const images = Array.from(document.images);
           await Promise.all([
@@ -192,9 +200,9 @@ async function run(browser, engine, viewport, story, room) {
         // can take longer on hosted WebKit runners, especially on first use.
         const snap = () => p.screenshot({ caret: "hide", timeout: 10000 });
         let bytes = await snap();
-        if (engine === "chromium") {
+        if (engine === "chromium" || story.motion) {
           // Require a stable composite before consulting any candidate bytes.
-          // Chromium can still be painting the new layers after the DOM settles.
+          // Composited layers can still be painting after the DOM settles.
           await expect
             .poll(async () => {
               const next = await snap();

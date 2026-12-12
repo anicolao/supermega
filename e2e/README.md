@@ -27,7 +27,7 @@ npm run tablet:review
 
 Capture replaces the disposable `.firebase/tablet-review/` directory. Compare performs a separate build and fresh playthrough with fresh Auth and Firestore emulators. Each capture or comparison owns its emulator process, using [dedicated ports](../firebase.tablet.json) and the demo project. The production UI runs on loopback port 6197. Do not run these commands concurrently. The output viewer on port 6198 is separate from the deployed game's empty review index.
 
-**Passing comparison establishes repeatability only.** The second run checks candidate files, ordered steps, required cases, view identities, PNG bytes and environment metadata. Chromium must paint two consecutive byte-identical frames before the single reference comparison. A mismatch fails the run and produces expected, actual and difference images for inspection. The viewer keeps the candidate label even after two identical runs. A consistently wrong screen can reproduce exactly.
+**Passing comparison establishes repeatability only.** The second run checks candidate files, ordered steps, required cases, view identities, PNG bytes and environment metadata. Chromium and the motion story in WebKit must paint two consecutive byte-identical frames before the single reference comparison. A mismatch fails the run and produces expected, actual and difference images for inspection. The viewer keeps the candidate label even after two identical runs. A consistently wrong screen can reproduce exactly.
 
 ## Rules for all stories
 
