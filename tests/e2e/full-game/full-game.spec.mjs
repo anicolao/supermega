@@ -55,9 +55,12 @@ export async function play({ pages: [p], step, room }) {
     for (const [i, [n, moves, bolts, moons, stars]] of turns.entries()) {
       const label = "Round " + round + ", draw " + (i + 1) + " of 9";
       await advance(p);
-      await expect(p.locator(".draw-heading .eyebrow")).toContainText(
-        round + " / 4 · " + (i + 1) + " / 9",
+      await expect(p.locator(".draw-heading .eyebrow")).toHaveText(`Round ${round}`);
+      await expect(p.locator(".draw-heading h1")).toHaveText(
+        `${8 - i} ${i === 7 ? "Card" : "Cards"} Left`,
       );
+      await expect(p.locator(".round-history .draw-shadow")).toHaveCount(8 - i);
+      await expect(p.locator(".live-deck")).toHaveCount(i === 8 ? 0 : 1);
       await expect(p.locator(".live-number .number-orbit b")).toHaveText(
         String(n),
       );
@@ -143,6 +146,7 @@ export async function play({ pages: [p], step, room }) {
           await expect(
             p.locator(".seat-resources > b:not(.tabletop-score)"),
           ).toHaveText([bolts, moons, stars].map(String));
+          await expect(p.locator(".seat-tabs .tab-totals span:has(.symbol-bolt)")).toHaveText(String(bolts));
         },
       );
       await tap(p, ready);

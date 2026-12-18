@@ -2,16 +2,24 @@ import { cardBack, numberCard } from "../components/pieces.ts";
 
 let cancelFlight: (() => void) | undefined;
 
+// Use the center of the rotated bounds, but the actual face dimensions.
+export function cardPosition(element: HTMLElement) {
+  const rect = element.getBoundingClientRect();
+  const width = element.offsetWidth, height = element.offsetHeight;
+  return new DOMRect(rect.x + (rect.width - width) / 2, rect.y + (rect.height - height) / 2, width, height);
+}
+
 /** Move and flip the same layered card assembly from its deck to its draw well. */
 export function animateDraw(
-  deck: HTMLElement,
+  from: DOMRect,
   target: HTMLElement,
   value: number,
 ) {
   cancelFlight?.();
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const from = deck.getBoundingClientRect(),
-    to = target.getBoundingClientRect();
+  const to = cardPosition(target);
+  const dx = from.x - to.x + (from.width - to.width) / 2;
+  const dy = from.y - to.y + (from.height - to.height) / 2;
   const card = document.createElement("div");
   card.className = "flying-number";
   card.setAttribute("aria-hidden", "true");
@@ -22,10 +30,10 @@ export function animateDraw(
   const flight = card.animate(
     [
       {
-        transform: `translate(${from.left - to.left}px,${from.top - to.top}px) scale(${from.width / to.width}) rotateY(-180deg) rotateZ(-9deg)`,
+        transform: `translate(${dx}px,${dy}px) scale(${from.width / to.width}) rotateY(-180deg) rotateZ(9deg)`,
       },
       {
-        transform: `translate(${(from.left - to.left) * 0.35}px,${Math.min(-25, (from.top - to.top) * 0.4)}px) scale(1.1) rotateY(-85deg) rotateZ(-3deg)`,
+        transform: `translate(${dx * 0.35}px,${Math.min(-25, dy * 0.4)}px) scale(1.1) rotateY(-85deg) rotateZ(-3deg)`,
         offset: 0.46,
       },
       {

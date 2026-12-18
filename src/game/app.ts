@@ -32,6 +32,7 @@ import {
   canFinish,
   canAdvance,
   score,
+  liveTotal,
   total,
   type Box,
   type Player,
@@ -58,7 +59,7 @@ import {
 import { RewardPresentation } from "./reward-presentation.ts";
 import { ScoreReveal } from "./score-reveal.ts";
 import { drawId, previousDraws } from "./round-history.ts";
-import { animateDraw, moveToSpread } from "./draw-animation.ts";
+import { animateDraw, cardPosition, moveToSpread } from "./draw-animation.ts";
 import { animateLightning, cancelLightning } from "./lightning-animation.ts";
 const app = document.querySelector<HTMLDivElement>("#app")!;
 const awards = new RewardPresentation(
@@ -197,7 +198,8 @@ function trayActions(p: Player) {
 }
 function playerTab(p: Player) {
   const display = awards.displayed(p);
-  return `<button data-game="seat" data-player="${p.id}" aria-pressed="${p.id === selectedPlayer}"><strong>${escape(p.name)}${p.ready ? " · Ready" : ""}</strong><span class="tab-totals"><span aria-label="Score so far: ${total(state!, display)}">${total(state!, display)} pts</span><span aria-label="Stars this round: ${display.stars[state!.round - 1]}">${symbol("star")}${display.stars[state!.round - 1]}</span><span aria-label="Moons total: ${display.moons}">${symbol("moon")}${display.moons}</span></span></button>`;
+  const points = liveTotal(state!, display);
+  return `<button data-game="seat" data-player="${p.id}" aria-pressed="${p.id === selectedPlayer}"><strong>${escape(p.name)}${p.ready ? " · Ready" : ""}</strong><span class="tab-totals"><span aria-label="Score so far: ${points}">${points} pts</span><span aria-label="Stars this round: ${display.stars[state!.round - 1]}">${symbol("star")}${display.stars[state!.round - 1]}</span><span aria-label="Moons total: ${display.moons}">${symbol("moon")}${display.moons}</span><span aria-label="Lightning bolts: ${display.bolts}">${symbol("bolt")}${display.bolts}</span></span></button>`;
 }
 function scoreSheets(key: string) {
   const players = [...state!.players].sort((a,b) => total(state!, b) - total(state!, a) || b.moons - a.moons);
@@ -248,14 +250,26 @@ function boxes(p: Player, offered: boolean, comparison = false) {
     : visible[0]?.id;
   const selected = selections.get(p.id) ?? [];
   const pager = `<nav class="card-pages tray-pages" aria-label="${escape(p.name)}’s cards">${pages > 1 ? `<button data-game="card-page" data-player="${layoutKey}" data-page="${page - 1}" aria-label="Previous cards" ${page === 0 ? "disabled" : ""}>Prev</button><span>${page + 1}/${pages}</span><button data-game="card-page" data-player="${layoutKey}" data-page="${page + 1}" aria-label="Next cards" ${page === pages - 1 ? "disabled" : ""}>Next</button>` : ""}${anchor !== active ? `<button data-game="card-page" data-player="${layoutKey}" data-page="${Math.floor(cards.findIndex((box) => box.id === active) / layout.capacity)}" aria-label="Return to active card">Back</button>` : ""}</nav>`;
-  return `<div class="card-surface" data-layout-player="${layoutKey}" data-card-count="${cards.length}" data-action-space="${offered || comparison || overview ? 0 : trayDockHeight}" data-fit-all="${offered || comparison || overview}" data-phone-overview="${overview}" data-offers="${offered}" data-comparison="${comparison}"><div class="game-boxes ${offered ? "offers" : ""}" style="--card-size:${layout.size}px;--card-columns:${layout.columns}">${visible.map((box) => (offered ? `<button class="offer-piece ${selected.includes(box.id) ? "chosen" : ""}" data-game="choose-card" data-player="${p.id}" data-card="${box.id}" aria-label="${selected.includes(box.id) ? "Deselect" : "Select"} Lucky Box ${art(box).serial}" aria-pressed="${selected.includes(box.id)}" ${busy || repo?.needsRetry() ? "disabled" : ""}>${luckyCard(art(box))}${selected.includes(box.id) ? '<span class="offer-check" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 17l7 7L27 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : ""}</button>` : comparison || overview ? `<button class="game-card tray-overview-card" data-action="inspect" data-card="${box.id}" aria-label="Enlarge Lucky Box ${art(box).serial} in your tray">${luckyCard(art(box), { ...cardView(box, p), interactive: false, inspectable: false, canUndo: false })}${overview ? `<img class="tray-zoom-cue" src="${basePath}assets/generated/zoom.webp" alt="">` : ""}</button>` : `<div class="game-card" data-action-card="${box.id}">${luckyCard(art(box), cardView(box, p))}<div class="card-action-dock" style="--action-space:${trayDockHeight}px">${box.id === anchor ? `${pager}${box.id === active ? trayActions(p) : ""}` : ""}</div></div>`)).join("")}</div></div>`;
+  return `<div class="card-surface" data-layout-player="${layoutKey}" data-card-count="${cards.length}" data-action-space="${offered || comparison || overview ? 0 : trayDockHeight}" data-fit-all="${offered || comparison || overview}" data-phone-overview="${overview}" data-offers="${offered}" data-comparison="${comparison}"><div class="game-boxes ${offered ? "offers" : ""}" style="--card-size:${layout.size}px;--card-columns:${layout.columns}">${visible.map((box) => (offered ? `<button class="offer-piece ${selected.includes(box.id) ? "chosen" : ""}" data-game="choose-card" data-player="${p.id}" data-card="${box.id}" aria-label="${selected.includes(box.id) ? "Deselect" : "Select"} Lucky Box ${art(box).serial}" aria-pressed="${selected.includes(box.id)}" ${busy || repo?.needsRetry() ? "disabled" : ""}>${luckyCard(art(box))}${selected.includes(box.id) ? '<span class="offer-check" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 17l7 7L27 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : ""}</button>` : comparison || overview ? `<button class="game-card tray-overview-card" data-action="inspect" data-card="${box.id}" aria-label="Enlarge Lucky Box ${art(box).serial} in ${p.controller === uid ? "your" : escape(p.name) + "’s"} tray">${luckyCard(art(box), { ...cardView(box, p), interactive: false, inspectable: false, canUndo: false })}${overview ? `<img class="tray-zoom-cue" src="${basePath}assets/generated/zoom.webp" alt="">` : ""}</button>` : `<div class="game-card" data-action-card="${box.id}">${luckyCard(art(box), cardView(box, p))}<div class="card-action-dock" style="--action-space:${trayDockHeight}px">${box.id === anchor ? `${pager}${box.id === active ? trayActions(p) : ""}` : ""}</div></div>`)).join("")}</div></div>`;
 }
+function draftCards(p: Player, own: boolean) {
+  const comparing = p.cards.length > 0;
+  const offers = own
+    ? boxes(p, true, comparing)
+    : `<div class="private-offer">${cardBack("lucky")}</div>`;
+  if (!comparing) return offers;
+  return `<div class="draft-comparison">
+    <section class="draft-hand"><h3>${own ? "Your tray" : "Current tray"} · ${p.cards.length}</h3>${boxes(p, false, true)}</section>
+    <section class="draft-new"><h3>New cards</h3>${offers}</section>
+  </div>`;
+}
+
 function playerArea(p: Player) {
   const own = p.controller === uid,
     offered = state!.phase === "draft" && !!p.offers.length;
   const selected = selections.get(p.id) ?? [];
   const display = awards.displayed(p);
-  return `<section class="player-zone ${rotations.has(p.id) ? "rotated-seat" : ""}" style="--seat-color:${cardById(p.seat + 1).color}" data-seat="${p.seat}" data-player-zone="${p.id}" data-collecting="${awards.hasPlayer(p.id)}" aria-busy="${awards.hasPlayer(p.id)}" data-piece-region><div class="seat-heading"><h2><i></i>${escape(p.name)}</h2>${routePath().startsWith("/tabletop/") ? `<button class="rotate-seat text-button" data-game="rotate" data-player="${p.id}" aria-label="Rotate ${escape(p.name)}’s seat">Rotate</button>` : ""}<div class="seat-resources"><b class="tabletop-score">${total(state!, display)} pts</b>${token("bolt")}<b aria-label="${display.bolts} lightning">${display.bolts}</b>${token("moon")}<b>${display.moons}</b>${symbol("star")}<b>${display.stars[state!.round - 1]}</b></div></div>${offered ? `<div class="seat-instruction">${own ? (state!.round === 1 ? `Choose 3 · ${selected.length} selected` : "Choose one new card") : "Choosing their cards…"}</div>${own ? (p.cards.length ? `<div class="draft-comparison"><section class="draft-hand"><h3>Your tray · ${p.cards.length}</h3>${boxes(p, false, true)}</section><section class="draft-new"><h3>New cards</h3>${boxes(p, true, true)}</section></div>` : boxes(p, true)) : `<div class="private-offer">${cardBack("lucky")}</div>`}` : `${state!.phase === "playing" && own ? controls(p) : `<div class="draft-ready">${state!.phase === "draft" ? `Cards kept. The next draw is on its way.` : "Watching this seat"}</div>`}${boxes(p, false)}`}</section>`;
+  return `<section class="player-zone ${rotations.has(p.id) ? "rotated-seat" : ""}" style="--seat-color:${cardById(p.seat + 1).color}" data-seat="${p.seat}" data-player-zone="${p.id}" data-collecting="${awards.hasPlayer(p.id)}" aria-busy="${awards.hasPlayer(p.id)}" data-piece-region><div class="seat-heading"><h2><i></i>${escape(p.name)}</h2>${routePath().startsWith("/tabletop/") ? `<button class="rotate-seat text-button" data-game="rotate" data-player="${p.id}" aria-label="Rotate ${escape(p.name)}’s seat">Rotate</button>` : ""}<div class="seat-resources"><b class="tabletop-score">${liveTotal(state!, display)} pts</b>${token("bolt")}<b aria-label="${display.bolts} lightning">${display.bolts}</b>${token("moon")}<b>${display.moons}</b>${symbol("star")}<b>${display.stars[state!.round - 1]}</b></div></div>${offered ? `<div class="seat-instruction">${own ? (state!.round === 1 ? `Choose 3 · ${selected.length} selected` : "Choose one new card") : "Choosing their cards…"}</div>${draftCards(p, own)}` : `${state!.phase === "playing" && own ? controls(p) : `<div class="draft-ready">${state!.phase === "draft" ? `Cards kept. The next draw is on its way.` : "Watching this seat"}</div>`}${boxes(p, false)}`}</section>`;
 }
 function describe(e: GameEvent) {
   const c = e.command,
@@ -292,12 +306,14 @@ function playing() {
   if (!state!.players.some((p) => p.id === selectedPlayer))
     selectedPlayer = owned[0]?.id ?? state!.players[0]?.id;
   const focused = state!.players.find((p) => p.id === selectedPlayer)!;
+  const left = 9 - state!.turn;
+  const remaining = `${left} ${left === 1 ? "Card" : "Cards"} Left`;
   const history = state!.turn ? `<ol class="round-history" aria-label="Previous draws this round">${previousDraws(state!).map(({id,value}) =>
     `<li data-draw="${id}">${numberCard(value, {id})}</li>`
-  ).join("")}</ol>` : "";
+  ).join("")}${'<li class="draw-shadow" aria-hidden="true"></li>'.repeat(left)}</ol>` : "";
   const short = innerHeight < 600 && innerWidth > 450;
   const number = state!.turn ? currentNumber(state!) : undefined;
-  return `<div class="play-screen${history ? " with-history" : ""}"><section class="game-status"><div class="draw-heading"><p class="eyebrow">ROUND ${state!.round} / 4 · ${state!.turn} / 9</p><h1>${state!.phase === "draft" ? "Pick your luck." : state!.phase === "finished" ? "Mega finish!" : `Lucky ${number}`}</h1></div><div class="common-draw"><div class="live-deck">${cardBack("number")}</div>${number ? `<div class="live-number">${numberCard(number, {id: drawId(state!.round, state!.turn)})}</div>` : ""}<div class="countdown-burst" data-countdown hidden aria-hidden="true"><img class="countdown-well" src="${basePath}assets/generated/well.webp" alt=""><strong data-countdown-value>3</strong><span class="countdown-caption" data-countdown-caption>Next draw</span><i class="countdown-star first">${symbol("star")}</i><i class="countdown-star second">${symbol("star")}</i></div></div><div class="draw-control">${
+  return `<div class="play-screen${history ? " with-history" : ""}"><section class="game-status"><div class="draw-heading"><p class="eyebrow">Round ${state!.round}${state!.phase === "playing" ? "" : ` - ${remaining}`}</p><h1>${state!.phase === "draft" ? "Pick your luck." : state!.phase === "finished" ? "Mega finish!" : remaining}</h1></div><div class="common-draw">${left ? `<div class="live-deck" data-left="${left}">${cardBack("number")}</div>` : ""}${number ? `<div class="live-number">${numberCard(number, {id: drawId(state!.round, state!.turn)})}</div>` : ""}<div class="countdown-burst" data-countdown hidden aria-hidden="true"><img class="countdown-well" src="${basePath}assets/generated/well.webp" alt=""><strong data-countdown-value>3</strong><span class="countdown-caption" data-countdown-caption>Next draw</span><i class="countdown-star first">${symbol("star")}</i><i class="countdown-star second">${symbol("star")}</i></div></div><div class="draw-control">${
     state!.phase !== "finished"
       ? `<span data-auto-status></span><button class="review-scores" data-game="panel" data-panel="scores">Scores</button>`
       : `<p>${state!.players
@@ -598,6 +614,9 @@ async function attach(code: string) {
           state.phase !== "empty" &&
           s.phase === "playing" &&
           (state.round !== s.round || state.turn !== s.turn);
+        // The last card takes the deck with it when the table rerenders.
+        const source = drawChanged && app.querySelector<HTMLElement>(".live-deck");
+        const origin = source ? cardPosition(source) : undefined;
         if (state?.phase !== s.phase || state?.round !== s.round)
           cardPages.clear();
         for (const command of [...newPresentation.map(e => e.command), ...(publication.localChoice ? [publication.localChoice] : [])]) {
@@ -654,9 +673,8 @@ async function attach(code: string) {
         }
         if (outgoing && from && before) moveToSpread(outgoing, from, drawId(before.round, before.turn));
         if (drawChanged) {
-          const deck = app.querySelector<HTMLElement>(".live-deck"),
-            target = app.querySelector<HTMLElement>(".live-number");
-          if (deck && target) animateDraw(deck, target, currentNumber(s));
+          const target = app.querySelector<HTMLElement>(".live-number");
+          if (target && origin) animateDraw(origin, target, currentNumber(s));
         }
         resolve(s);
         queueMicrotask(() => void processGameRoomLaunch());

@@ -263,8 +263,8 @@ body:has(.game-front) {
   margin: 8px 0;
 }
 .game-status .eyebrow {
-  font-size: 11px;
-  letter-spacing: 1px;
+  font-size: 14px;
+  letter-spacing: normal;
   margin: 0;
 }
 .common-draw {
@@ -282,6 +282,9 @@ body:has(.game-front) {
   top: 6px;
   transform: rotate(-9deg);
   filter: drop-shadow(-3px 4px 0 #ab9869) drop-shadow(-3px 4px 0 #cbbb96);
+}
+.live-deck[data-left="1"] {
+  filter: none;
 }
 .live-number {
   width: 132px;
@@ -518,7 +521,7 @@ button:disabled {
   align-items: center;
 }
 .private-offer > .card-back {
-  width: 180px;
+  width: min(180px, 100%);
   max-height: 100%;
 }
 .rotate-seat {
@@ -825,7 +828,7 @@ body:has(.game-page) .inspection-feedback {
     margin: 4px 0;
   }
   .game-status .eyebrow {
-    font-size: 9px;
+    font-size: 11px;
   }
   .common-draw {
     grid-area: 1/2/3/3;
@@ -965,7 +968,7 @@ body:has(.game-page) .inspection-feedback {
     margin: 4px 0;
   }
   .game-status .eyebrow {
-    font-size: 10px;
+    font-size: 12px;
   }
   .common-draw {
     height: 145px;
@@ -1780,6 +1783,18 @@ body:has(.game-page) .inspection-feedback {
     gap: 8px;
   }
 }
+/* Give the public tray the larger pane when offers are hidden. */
+.draft-comparison:has(.private-offer) {
+  grid-template-columns: minmax(0, 1fr) minmax(120px, .3fr);
+}
+.draft-new .private-offer { container-type: size; }
+.draft-new .private-offer > .card-back { width: min(180px, 100%, 100cqh); }
+@media (orientation: portrait) {
+  .draft-comparison:has(.private-offer) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(100px, .32fr);
+  }
+}
 /* Reclaim the side rail on tablets and medium-sized laptop windows. */
 @media (min-width: 651px) and (max-width: 1399px) and (min-height: 600px) {
   .play-screen {
@@ -1877,7 +1892,7 @@ body:has(.game-page) #inspection-art .reward-slot .reward { --bonus-size: clamp(
   .game-status { grid-template-rows: minmax(0, 1fr) auto; }
   .draw-heading { padding-top: 44px; align-self: start; }
   .game-status h1 { font-size: 20px; margin: 0; }
-  .game-status .eyebrow { font-size: 9px; line-height: 1.4; }
+  .game-status .eyebrow { font-size: 11px; line-height: 1.4; }
   .draw-control [data-auto-status] { min-height: 0; }
   .draw-control { min-height: 18px; }
   .play-screen:has(.results) { grid-template-rows: 168px minmax(0, 1fr); }
@@ -1913,12 +1928,22 @@ body:has(.game-page) #inspection-art .reward-slot .reward { --bonus-size: clamp(
 }
 /* Read every player's progress directly from their seat tab. */
 .seat-tabs { display: grid; grid-template-columns: repeat(var(--seat-columns), minmax(0, 1fr)); flex-shrink: 0; }
-.seat-tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 56px; background: #fff5d9; color: #263d24; border-radius: 8px; }
+.seat-tabs button { container-type: inline-size; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 56px; background: #fff5d9; color: #263d24; border-radius: 8px; }
 .seat-tabs strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
 .tab-totals { display: flex; justify-content: center; align-items: center; gap: 9px; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tab-totals > span { display: inline-flex; align-items: center; gap: 2px; }
 .tab-totals .symbol { width: 18px; height: 18px; object-fit: contain; }
 .utility-menu .tab-totals { justify-content: start; }
+@container (max-width: 160px) {
+  .seat-tabs button .tab-totals {
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: 8px;
+    row-gap: 0;
+    line-height: 1;
+  }
+  .seat-tabs button .tab-totals > span { justify-content: end; }
+}
 /* Earned choices stay visible in the same action group as the disabled Ready. */
 .game-card > .card-action-dock {
   position: relative;
@@ -2013,7 +2038,14 @@ body:has(.game-page) .inspection-feedback { flex: 0 0 96px; }
   padding: 0;
   align-content: start;
 }
-.round-history li { min-width: 0; aspect-ratio: 5 / 7; }
+.round-history li { position: relative; min-width: 0; aspect-ratio: 5 / 7; }
+.round-history li::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #14211340;
+  mask: url("/assets/generated/number.webp") center / contain no-repeat;
+}
 .round-history .number-card, .spread-flight .number-card { width: 100%; }
 .spread-flight { position: fixed; z-index: 50; pointer-events: none; }
 .draw-control .review-scores { font-weight: 700; text-decoration: underline; min-width: 60px; }
@@ -2059,7 +2091,9 @@ body:has(.game-page) .inspection-feedback { flex: 0 0 96px; }
   .table-scoring .round-score-heading span { font-size: 12px; }
 }
 
-.is-spreading .round-history li:last-child { visibility: hidden; }
+.is-spreading .round-history :nth-last-child(1 of [data-draw]) .number-card {
+  visibility: hidden;
+}
 .compact-scores {
   width: 100%;
   height: 100%;
