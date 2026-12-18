@@ -521,7 +521,7 @@ button:disabled {
   align-items: center;
 }
 .private-offer > .card-back {
-  width: 180px;
+  width: min(180px, 100%);
   max-height: 100%;
 }
 .rotate-seat {
@@ -1781,6 +1781,18 @@ body:has(.game-page) .inspection-feedback {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(100px, .32fr) minmax(0, 1fr);
     gap: 8px;
+  }
+}
+/* Give the public tray the larger pane when offers are hidden. */
+.draft-comparison:has(.private-offer) {
+  grid-template-columns: minmax(0, 1fr) minmax(120px, .3fr);
+}
+.draft-new .private-offer { container-type: size; }
+.draft-new .private-offer > .card-back { width: min(180px, 100%, 100cqh); }
+@media (orientation: portrait) {
+  .draft-comparison:has(.private-offer) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(100px, .32fr);
   }
 }
 /* Reclaim the side rail on tablets and medium-sized laptop windows. */
