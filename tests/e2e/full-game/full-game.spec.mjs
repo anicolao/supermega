@@ -56,7 +56,7 @@ export async function play({ pages: [p], step, room }) {
       const label = "Round " + round + ", draw " + (i + 1) + " of 9";
       await advance(p);
       await expect(p.locator(".draw-heading .eyebrow")).toContainText(
-        round + " / 4 · " + (i + 1) + " / 9",
+        `Round ${round} - ${8 - i} ${i === 7 ? "Card" : "Cards"} Left`,
       );
       await expect(p.locator(".live-number .number-orbit b")).toHaveText(
         String(n),

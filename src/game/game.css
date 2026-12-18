@@ -263,8 +263,8 @@ body:has(.game-front) {
   margin: 8px 0;
 }
 .game-status .eyebrow {
-  font-size: 11px;
-  letter-spacing: 1px;
+  font-size: 14px;
+  letter-spacing: normal;
   margin: 0;
 }
 .common-draw {
@@ -825,7 +825,7 @@ body:has(.game-page) .inspection-feedback {
     margin: 4px 0;
   }
   .game-status .eyebrow {
-    font-size: 9px;
+    font-size: 11px;
   }
   .common-draw {
     grid-area: 1/2/3/3;
@@ -965,7 +965,7 @@ body:has(.game-page) .inspection-feedback {
     margin: 4px 0;
   }
   .game-status .eyebrow {
-    font-size: 10px;
+    font-size: 12px;
   }
   .common-draw {
     height: 145px;
@@ -1877,7 +1877,7 @@ body:has(.game-page) #inspection-art .reward-slot .reward { --bonus-size: clamp(
   .game-status { grid-template-rows: minmax(0, 1fr) auto; }
   .draw-heading { padding-top: 44px; align-self: start; }
   .game-status h1 { font-size: 20px; margin: 0; }
-  .game-status .eyebrow { font-size: 9px; line-height: 1.4; }
+  .game-status .eyebrow { font-size: 11px; line-height: 1.4; }
   .draw-control [data-auto-status] { min-height: 0; }
   .draw-control { min-height: 18px; }
   .play-screen:has(.results) { grid-template-rows: 168px minmax(0, 1fr); }
