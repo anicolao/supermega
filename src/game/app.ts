@@ -32,6 +32,7 @@ import {
   canFinish,
   canAdvance,
   score,
+  liveTotal,
   total,
   type Box,
   type Player,
@@ -197,7 +198,8 @@ function trayActions(p: Player) {
 }
 function playerTab(p: Player) {
   const display = awards.displayed(p);
-  return `<button data-game="seat" data-player="${p.id}" aria-pressed="${p.id === selectedPlayer}"><strong>${escape(p.name)}${p.ready ? " · Ready" : ""}</strong><span class="tab-totals"><span aria-label="Score so far: ${total(state!, display)}">${total(state!, display)} pts</span><span aria-label="Stars this round: ${display.stars[state!.round - 1]}">${symbol("star")}${display.stars[state!.round - 1]}</span><span aria-label="Moons total: ${display.moons}">${symbol("moon")}${display.moons}</span><span aria-label="Lightning bolts: ${display.bolts}">${symbol("bolt")}${display.bolts}</span></span></button>`;
+  const points = liveTotal(state!, display);
+  return `<button data-game="seat" data-player="${p.id}" aria-pressed="${p.id === selectedPlayer}"><strong>${escape(p.name)}${p.ready ? " · Ready" : ""}</strong><span class="tab-totals"><span aria-label="Score so far: ${points}">${points} pts</span><span aria-label="Stars this round: ${display.stars[state!.round - 1]}">${symbol("star")}${display.stars[state!.round - 1]}</span><span aria-label="Moons total: ${display.moons}">${symbol("moon")}${display.moons}</span><span aria-label="Lightning bolts: ${display.bolts}">${symbol("bolt")}${display.bolts}</span></span></button>`;
 }
 function scoreSheets(key: string) {
   const players = [...state!.players].sort((a,b) => total(state!, b) - total(state!, a) || b.moons - a.moons);
@@ -255,7 +257,7 @@ function playerArea(p: Player) {
     offered = state!.phase === "draft" && !!p.offers.length;
   const selected = selections.get(p.id) ?? [];
   const display = awards.displayed(p);
-  return `<section class="player-zone ${rotations.has(p.id) ? "rotated-seat" : ""}" style="--seat-color:${cardById(p.seat + 1).color}" data-seat="${p.seat}" data-player-zone="${p.id}" data-collecting="${awards.hasPlayer(p.id)}" aria-busy="${awards.hasPlayer(p.id)}" data-piece-region><div class="seat-heading"><h2><i></i>${escape(p.name)}</h2>${routePath().startsWith("/tabletop/") ? `<button class="rotate-seat text-button" data-game="rotate" data-player="${p.id}" aria-label="Rotate ${escape(p.name)}’s seat">Rotate</button>` : ""}<div class="seat-resources"><b class="tabletop-score">${total(state!, display)} pts</b>${token("bolt")}<b aria-label="${display.bolts} lightning">${display.bolts}</b>${token("moon")}<b>${display.moons}</b>${symbol("star")}<b>${display.stars[state!.round - 1]}</b></div></div>${offered ? `<div class="seat-instruction">${own ? (state!.round === 1 ? `Choose 3 · ${selected.length} selected` : "Choose one new card") : "Choosing their cards…"}</div>${own ? (p.cards.length ? `<div class="draft-comparison"><section class="draft-hand"><h3>Your tray · ${p.cards.length}</h3>${boxes(p, false, true)}</section><section class="draft-new"><h3>New cards</h3>${boxes(p, true, true)}</section></div>` : boxes(p, true)) : `<div class="private-offer">${cardBack("lucky")}</div>`}` : `${state!.phase === "playing" && own ? controls(p) : `<div class="draft-ready">${state!.phase === "draft" ? `Cards kept. The next draw is on its way.` : "Watching this seat"}</div>`}${boxes(p, false)}`}</section>`;
+  return `<section class="player-zone ${rotations.has(p.id) ? "rotated-seat" : ""}" style="--seat-color:${cardById(p.seat + 1).color}" data-seat="${p.seat}" data-player-zone="${p.id}" data-collecting="${awards.hasPlayer(p.id)}" aria-busy="${awards.hasPlayer(p.id)}" data-piece-region><div class="seat-heading"><h2><i></i>${escape(p.name)}</h2>${routePath().startsWith("/tabletop/") ? `<button class="rotate-seat text-button" data-game="rotate" data-player="${p.id}" aria-label="Rotate ${escape(p.name)}’s seat">Rotate</button>` : ""}<div class="seat-resources"><b class="tabletop-score">${liveTotal(state!, display)} pts</b>${token("bolt")}<b aria-label="${display.bolts} lightning">${display.bolts}</b>${token("moon")}<b>${display.moons}</b>${symbol("star")}<b>${display.stars[state!.round - 1]}</b></div></div>${offered ? `<div class="seat-instruction">${own ? (state!.round === 1 ? `Choose 3 · ${selected.length} selected` : "Choose one new card") : "Choosing their cards…"}</div>${own ? (p.cards.length ? `<div class="draft-comparison"><section class="draft-hand"><h3>Your tray · ${p.cards.length}</h3>${boxes(p, false, true)}</section><section class="draft-new"><h3>New cards</h3>${boxes(p, true, true)}</section></div>` : boxes(p, true)) : `<div class="private-offer">${cardBack("lucky")}</div>`}` : `${state!.phase === "playing" && own ? controls(p) : `<div class="draft-ready">${state!.phase === "draft" ? `Cards kept. The next draw is on its way.` : "Watching this seat"}</div>`}${boxes(p, false)}`}</section>`;
 }
 function describe(e: GameEvent) {
   const c = e.command,

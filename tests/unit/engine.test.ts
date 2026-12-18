@@ -14,6 +14,7 @@ import {
   commandForTarget,
   lightningDelta,
   canFinish,
+  liveTotal,
   total,
   score,
   type State,
@@ -581,4 +582,25 @@ test("v2 full games for one through six players finish with no resource collecti
     assert.equal(s.phase, "finished");
     assert.equal(s.version, VERSION);
   }
+});
+
+test("live totals follow completed boxes and undo without writing to the sheet", () => {
+  const s = setup();
+  const p = s.players[0];
+  s.round = 2;
+  p.completed[0] = 1;
+  p.stars[1] = 2;
+  p.cards[0].marks = [0, 1, 2, 3, 4, 5, 6, 7];
+  assert.equal(liveTotal(s, p), 19);
+  p.cards[0].marks.push(8);
+  assert.equal(liveTotal(s, p), 31);
+  assert.equal(total(s, p), 19);
+  p.cards[0].marks.pop();
+  assert.equal(liveTotal(s, p), 19);
+  p.cards[0].marks.push(8);
+  p.completed[1] = 1;
+  s.phase = "draft";
+  assert.equal(liveTotal(s, p), 31);
+  s.phase = "finished";
+  assert.equal(liveTotal(s, p), total(s, p));
 });

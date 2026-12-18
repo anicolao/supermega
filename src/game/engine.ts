@@ -370,6 +370,18 @@ export function score(s: State, p: Player): ScoreData {
 export function roundPoints(points: ScoreData, index: number) {
   return points.completed[index] * [15, 12, 10, 8][index] + points.stars[index] ** 2;
 }
+function completedBoxes(p: Player) {
+  return p.cards.filter((card) => card.marks.length === 9).length;
+}
+
+// Include boxes as they close, before next-round records them on the sheet.
+export function liveTotal(s: State, p: Player) {
+  if (s.phase !== "playing") return total(s, p);
+  const completed = [...p.completed];
+  completed[s.round - 1] = completedBoxes(p);
+  return total(s, { ...p, completed });
+}
+
 export function total(s: State, p: Player) {
   const points = score(s, p);
   return (
@@ -471,9 +483,7 @@ export function applyEvent(previous: State, event: GameEvent): State {
         "Finish all nine numbers before scoring.",
       );
       for (const p of s.players)
-        p.completed[s.round - 1] = p.cards.filter(
-          (card) => card.marks.length === 9,
-        ).length;
+        p.completed[s.round - 1] = completedBoxes(p);
       s.undo = {};
       if (s.round === 4) {
         s.phase = "finished";
