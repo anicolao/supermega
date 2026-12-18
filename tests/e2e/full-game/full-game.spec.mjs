@@ -58,6 +58,7 @@ export async function play({ pages: [p], step, room }) {
       await expect(p.locator(".draw-heading .eyebrow")).toContainText(
         `Round ${round} - ${8 - i} ${i === 7 ? "Card" : "Cards"} Left`,
       );
+      await expect(p.locator(".live-deck")).toHaveCount(i === 8 ? 0 : 1);
       await expect(p.locator(".live-number .number-orbit b")).toHaveText(
         String(n),
       );

@@ -58,7 +58,7 @@ import {
 import { RewardPresentation } from "./reward-presentation.ts";
 import { ScoreReveal } from "./score-reveal.ts";
 import { drawId, previousDraws } from "./round-history.ts";
-import { animateDraw, moveToSpread } from "./draw-animation.ts";
+import { animateDraw, cardPosition, moveToSpread } from "./draw-animation.ts";
 import { animateLightning, cancelLightning } from "./lightning-animation.ts";
 const app = document.querySelector<HTMLDivElement>("#app")!;
 const awards = new RewardPresentation(
@@ -298,7 +298,7 @@ function playing() {
   const left = 9 - state!.turn;
   const short = innerHeight < 600 && innerWidth > 450;
   const number = state!.turn ? currentNumber(state!) : undefined;
-  return `<div class="play-screen${history ? " with-history" : ""}"><section class="game-status"><div class="draw-heading"><p class="eyebrow">Round ${state!.round} - ${left} ${left === 1 ? "Card" : "Cards"} Left</p><h1>${state!.phase === "draft" ? "Pick your luck." : state!.phase === "finished" ? "Mega finish!" : `Lucky ${number}`}</h1></div><div class="common-draw"><div class="live-deck">${cardBack("number")}</div>${number ? `<div class="live-number">${numberCard(number, {id: drawId(state!.round, state!.turn)})}</div>` : ""}<div class="countdown-burst" data-countdown hidden aria-hidden="true"><img class="countdown-well" src="${basePath}assets/generated/well.webp" alt=""><strong data-countdown-value>3</strong><span class="countdown-caption" data-countdown-caption>Next draw</span><i class="countdown-star first">${symbol("star")}</i><i class="countdown-star second">${symbol("star")}</i></div></div><div class="draw-control">${
+  return `<div class="play-screen${history ? " with-history" : ""}"><section class="game-status"><div class="draw-heading"><p class="eyebrow">Round ${state!.round} - ${left} ${left === 1 ? "Card" : "Cards"} Left</p><h1>${state!.phase === "draft" ? "Pick your luck." : state!.phase === "finished" ? "Mega finish!" : `Lucky ${number}`}</h1></div><div class="common-draw">${left ? `<div class="live-deck" data-left="${left}">${cardBack("number")}</div>` : ""}${number ? `<div class="live-number">${numberCard(number, {id: drawId(state!.round, state!.turn)})}</div>` : ""}<div class="countdown-burst" data-countdown hidden aria-hidden="true"><img class="countdown-well" src="${basePath}assets/generated/well.webp" alt=""><strong data-countdown-value>3</strong><span class="countdown-caption" data-countdown-caption>Next draw</span><i class="countdown-star first">${symbol("star")}</i><i class="countdown-star second">${symbol("star")}</i></div></div><div class="draw-control">${
     state!.phase !== "finished"
       ? `<span data-auto-status></span><button class="review-scores" data-game="panel" data-panel="scores">Scores</button>`
       : `<p>${state!.players
@@ -599,6 +599,9 @@ async function attach(code: string) {
           state.phase !== "empty" &&
           s.phase === "playing" &&
           (state.round !== s.round || state.turn !== s.turn);
+        // The last card takes the deck with it when the table rerenders.
+        const source = drawChanged && app.querySelector<HTMLElement>(".live-deck");
+        const origin = source ? cardPosition(source) : undefined;
         if (state?.phase !== s.phase || state?.round !== s.round)
           cardPages.clear();
         for (const command of [...newPresentation.map(e => e.command), ...(publication.localChoice ? [publication.localChoice] : [])]) {
@@ -655,9 +658,8 @@ async function attach(code: string) {
         }
         if (outgoing && from && before) moveToSpread(outgoing, from, drawId(before.round, before.turn));
         if (drawChanged) {
-          const deck = app.querySelector<HTMLElement>(".live-deck"),
-            target = app.querySelector<HTMLElement>(".live-number");
-          if (deck && target) animateDraw(deck, target, currentNumber(s));
+          const target = app.querySelector<HTMLElement>(".live-number");
+          if (target && origin) animateDraw(origin, target, currentNumber(s));
         }
         resolve(s);
         queueMicrotask(() => void processGameRoomLaunch());

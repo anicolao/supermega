@@ -283,6 +283,9 @@ body:has(.game-front) {
   transform: rotate(-9deg);
   filter: drop-shadow(-3px 4px 0 #ab9869) drop-shadow(-3px 4px 0 #cbbb96);
 }
+.live-deck[data-left="1"] {
+  filter: none;
+}
 .live-number {
   width: 132px;
   position: absolute;
