@@ -2038,7 +2038,14 @@ body:has(.game-page) .inspection-feedback { flex: 0 0 96px; }
   padding: 0;
   align-content: start;
 }
-.round-history li { min-width: 0; aspect-ratio: 5 / 7; }
+.round-history li { position: relative; min-width: 0; aspect-ratio: 5 / 7; }
+.round-history li::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #14211340;
+  mask: url("/assets/generated/number.webp") center / contain no-repeat;
+}
 .round-history .number-card, .spread-flight .number-card { width: 100%; }
 .spread-flight { position: fixed; z-index: 50; pointer-events: none; }
 .draw-control .review-scores { font-weight: 700; text-decoration: underline; min-width: 60px; }
@@ -2084,7 +2091,9 @@ body:has(.game-page) .inspection-feedback { flex: 0 0 96px; }
   .table-scoring .round-score-heading span { font-size: 12px; }
 }
 
-.is-spreading .round-history li:last-child { visibility: hidden; }
+.is-spreading .round-history :nth-last-child(1 of [data-draw]) .number-card {
+  visibility: hidden;
+}
 .compact-scores {
   width: 100%;
   height: 100%;

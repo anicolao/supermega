@@ -306,13 +306,14 @@ function playing() {
   if (!state!.players.some((p) => p.id === selectedPlayer))
     selectedPlayer = owned[0]?.id ?? state!.players[0]?.id;
   const focused = state!.players.find((p) => p.id === selectedPlayer)!;
+  const left = 9 - state!.turn;
+  const remaining = `${left} ${left === 1 ? "Card" : "Cards"} Left`;
   const history = state!.turn ? `<ol class="round-history" aria-label="Previous draws this round">${previousDraws(state!).map(({id,value}) =>
     `<li data-draw="${id}">${numberCard(value, {id})}</li>`
-  ).join("")}</ol>` : "";
-  const left = 9 - state!.turn;
+  ).join("")}${'<li class="draw-shadow" aria-hidden="true"></li>'.repeat(left)}</ol>` : "";
   const short = innerHeight < 600 && innerWidth > 450;
   const number = state!.turn ? currentNumber(state!) : undefined;
-  return `<div class="play-screen${history ? " with-history" : ""}"><section class="game-status"><div class="draw-heading"><p class="eyebrow">Round ${state!.round} - ${left} ${left === 1 ? "Card" : "Cards"} Left</p><h1>${state!.phase === "draft" ? "Pick your luck." : state!.phase === "finished" ? "Mega finish!" : `Lucky ${number}`}</h1></div><div class="common-draw">${left ? `<div class="live-deck" data-left="${left}">${cardBack("number")}</div>` : ""}${number ? `<div class="live-number">${numberCard(number, {id: drawId(state!.round, state!.turn)})}</div>` : ""}<div class="countdown-burst" data-countdown hidden aria-hidden="true"><img class="countdown-well" src="${basePath}assets/generated/well.webp" alt=""><strong data-countdown-value>3</strong><span class="countdown-caption" data-countdown-caption>Next draw</span><i class="countdown-star first">${symbol("star")}</i><i class="countdown-star second">${symbol("star")}</i></div></div><div class="draw-control">${
+  return `<div class="play-screen${history ? " with-history" : ""}"><section class="game-status"><div class="draw-heading"><p class="eyebrow">Round ${state!.round}${state!.phase === "playing" ? "" : ` - ${remaining}`}</p><h1>${state!.phase === "draft" ? "Pick your luck." : state!.phase === "finished" ? "Mega finish!" : remaining}</h1></div><div class="common-draw">${left ? `<div class="live-deck" data-left="${left}">${cardBack("number")}</div>` : ""}${number ? `<div class="live-number">${numberCard(number, {id: drawId(state!.round, state!.turn)})}</div>` : ""}<div class="countdown-burst" data-countdown hidden aria-hidden="true"><img class="countdown-well" src="${basePath}assets/generated/well.webp" alt=""><strong data-countdown-value>3</strong><span class="countdown-caption" data-countdown-caption>Next draw</span><i class="countdown-star first">${symbol("star")}</i><i class="countdown-star second">${symbol("star")}</i></div></div><div class="draw-control">${
     state!.phase !== "finished"
       ? `<span data-auto-status></span><button class="review-scores" data-game="panel" data-panel="scores">Scores</button>`
       : `<p>${state!.players
