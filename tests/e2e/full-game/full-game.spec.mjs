@@ -144,6 +144,7 @@ export async function play({ pages: [p], step, room }) {
           await expect(
             p.locator(".seat-resources > b:not(.tabletop-score)"),
           ).toHaveText([bolts, moons, stars].map(String));
+          await expect(p.locator(".seat-tabs .tab-totals span:has(.symbol-bolt)")).toHaveText(String(bolts));
         },
       );
       await tap(p, ready);

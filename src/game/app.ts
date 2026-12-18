@@ -197,7 +197,7 @@ function trayActions(p: Player) {
 }
 function playerTab(p: Player) {
   const display = awards.displayed(p);
-  return `<button data-game="seat" data-player="${p.id}" aria-pressed="${p.id === selectedPlayer}"><strong>${escape(p.name)}${p.ready ? " · Ready" : ""}</strong><span class="tab-totals"><span aria-label="Score so far: ${total(state!, display)}">${total(state!, display)} pts</span><span aria-label="Stars this round: ${display.stars[state!.round - 1]}">${symbol("star")}${display.stars[state!.round - 1]}</span><span aria-label="Moons total: ${display.moons}">${symbol("moon")}${display.moons}</span></span></button>`;
+  return `<button data-game="seat" data-player="${p.id}" aria-pressed="${p.id === selectedPlayer}"><strong>${escape(p.name)}${p.ready ? " · Ready" : ""}</strong><span class="tab-totals"><span aria-label="Score so far: ${total(state!, display)}">${total(state!, display)} pts</span><span aria-label="Stars this round: ${display.stars[state!.round - 1]}">${symbol("star")}${display.stars[state!.round - 1]}</span><span aria-label="Moons total: ${display.moons}">${symbol("moon")}${display.moons}</span><span aria-label="Lightning bolts: ${display.bolts}">${symbol("bolt")}${display.bolts}</span></span></button>`;
 }
 function scoreSheets(key: string) {
   const players = [...state!.players].sort((a,b) => total(state!, b) - total(state!, a) || b.moons - a.moons);
