@@ -1,0 +1,12 @@
+- button "Game menu": SUPER MEGA LUCKY BOX Menu
+- main:
+  - paragraph: YOUR GATHERING
+  - heading "Table EEEEEEEE" [level=1]
+  - paragraph: One shared draw. Everybody plays.
+  - textbox "Invitation link": http://127.0.0.1:6197/?table=EEEEEEEE
+  - button "Copy link"
+  - img "Scan to join table EEEEEEEE"
+  - paragraph: Scan or share this link to join on a phone, tablet, or laptop.
+  - heading "2 / 4 seats" [level=2]
+  - text: Alex Your seat Joy Connected
+  - button "Start game"
